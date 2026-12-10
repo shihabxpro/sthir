@@ -1674,6 +1674,51 @@ html[data-privacy="on"] .main {
 }
 
 /* ==========================================================================
+   Tap ripple
+   - one clipped layer per button: the layer inherits the button's radius and
+     clips every ripple, so ink never reaches the square corners
+   - the button itself keeps overflow visible, so the help pulse can still
+     breathe outside its pill
+   ========================================================================== */
+
+.btn,
+.iconbtn,
+.pillbtn,
+.brand,
+.navitem,
+.resetbtn,
+.toast__close,
+.reason {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ripple-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.26;
+  transform: scale(0);
+  animation: ripple-spread 0.52s ease-out forwards;
+}
+
+@keyframes ripple-spread {
+  to {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+/* ==========================================================================
    Motion preferences
    ========================================================================== */
 

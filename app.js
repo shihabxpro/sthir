@@ -921,6 +921,100 @@
       "অফলাইন কপি তখনই কাজ করে, যখন অ্যাপটি ওয়েব সার্ভার থেকে খোলা হয়।";
   }
 
+  /* ---------- Tap ripple --------------------------------------------------- */
+
+  var RIPPLE_SELECTOR =
+    ".btn, .iconbtn, .pillbtn, .brand, .navitem, .resetbtn, .toast__close, .reason";
+  var rippleReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  function rippleLayer(host) {
+    var layer = host.querySelector(".ripple-layer");
+
+    if (!layer) {
+      layer = document.createElement("span");
+      layer.className = "ripple-layer";
+      layer.setAttribute("aria-hidden", "true");
+      host.appendChild(layer);
+    }
+
+    return layer;
+  }
+
+  function spawnRipple(host, clientX, clientY) {
+    if (!host || rippleReducedMotion.matches) return;
+    if (host.disabled || host.getAttribute("aria-disabled") === "true") return;
+
+    var layer = rippleLayer(host);
+    var rect = layer.getBoundingClientRect();
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+
+    if (typeof clientX !== "number") {
+      x = rect.width / 2;
+      y = rect.height / 2;
+    }
+
+    var radius = Math.max(
+      Math.sqrt(x * x + y * y),
+      Math.sqrt((rect.width - x) * (rect.width - x) + y * y),
+      Math.sqrt(x * x + (rect.height - y) * (rect.height - y)),
+      Math.sqrt(
+        (rect.width - x) * (rect.width - x) +
+          (rect.height - y) * (rect.height - y)
+      )
+    );
+
+    var ink = document.createElement("span");
+    ink.className = "ripple";
+    ink.style.width = radius * 2 + "px";
+    ink.style.height = radius * 2 + "px";
+    ink.style.left = x - radius + "px";
+    ink.style.top = y - radius + "px";
+
+    layer.appendChild(ink);
+
+    ink.addEventListener("animationend", function () {
+      ink.remove();
+    });
+
+    /* Safety net: remove even if the animation never reports back. */
+    window.setTimeout(function () {
+      if (ink.parentNode) ink.parentNode.removeChild(ink);
+    }, 700);
+  }
+
+  function rippleHost(event) {
+    var node = event.target;
+
+    if (!node || !node.closest) return null;
+
+    return node.closest(RIPPLE_SELECTOR);
+  }
+
+  document.addEventListener(
+    "pointerdown",
+    function (event) {
+      if (event.button && event.button !== 0) return;
+
+      var host = rippleHost(event);
+
+      if (host) spawnRipple(host, event.clientX, event.clientY);
+    },
+    { passive: true }
+  );
+
+  /* Keyboard activation gets a ripple from the centre. */
+  document.addEventListener("keydown", function (event) {
+    if (event.repeat) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    var host = rippleHost(event);
+
+    if (host) spawnRipple(host);
+  });
+
   /* ---------- Screen hide / privacy mode --------------------------------- */
 
   var privacyButtons = Array.prototype.slice.call(
