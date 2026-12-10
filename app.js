@@ -767,10 +767,19 @@
         resetDialog.setAttribute("open", "");
       }
 
+      if (dialogBody) dialogBody.scrollTop = 0;
+
+      lockPageScroll();
+      syncDialogViewport(true);
+
       if (resetReasonEls.length) resetReasonEls[0].focus();
     });
 
     resetDialog.addEventListener("close", function () {
+      /* Unlock first: a throw in the archive path below must never leave the
+         page with overflow:hidden. */
+      unlockPageScroll();
+
       if (resetDialog.returnValue === "reset") {
         var endedAt = Date.now();
         var days = Math.max(
@@ -806,8 +815,146 @@
         showToast();
       }
 
-      resetButton.focus();
+      /* Return focus without yanking the page: the trigger is already in
+         view, and iOS may have panned the layout while the keyboard was up. */
+      try {
+        resetButton.focus({ preventScroll: true });
+      } catch (error) {
+        resetButton.focus();
+      }
     });
+
+    /* ---------- Dialog viewport (virtual keyboard) ------------------------ */
+
+    var dialogBody = resetDialog.querySelector(".confirm__body");
+    var dialogActions = resetDialog.querySelector(".confirm__actions");
+    var viewportState = { height: -1, top: -1, layout: -1 };
+    var revealTimer = 0;
+    var lockedScrollY = 0;
+    var COMPACT_HEIGHT = 248;
+
+    function syncDialogViewport(force) {
+      var vv = window.visualViewport;
+      var height = Math.round(vv ? vv.height : window.innerHeight);
+      var top = Math.round(vv ? vv.offsetTop : 0);
+      var layout = Math.round(window.innerHeight);
+
+      if (
+        !force &&
+        height === viewportState.height &&
+        top === viewportState.top &&
+        layout === viewportState.layout
+      ) {
+        return;
+      }
+
+      viewportState.height = height;
+      viewportState.top = top;
+      viewportState.layout = layout;
+
+      var root = document.documentElement;
+
+      root.style.setProperty("--vv-height", height + "px");
+      root.style.setProperty("--vv-top", top + "px");
+      root.style.setProperty("--vp-height", layout + "px");
+
+      /* Short visual viewport (landscape + keyboard): trim the dialog chrome
+         so the note and the action bar never overlap. */
+      resetDialog.classList.toggle("is-compact", height <= COMPACT_HEIGHT);
+    }
+
+    function queueViewportSync() {
+      /* Applying three custom properties is cheaper than a frame of lag.
+         The state guard inside makes repeat events no-ops. */
+      syncDialogViewport(false);
+    }
+
+    /* Scroll only the dialog body, and only by the missing amount. */
+    function revealActiveField() {
+      if (!dialogBody || !resetDialog.open) return;
+
+      var field = document.activeElement;
+
+      if (!field || field === dialogBody || !resetDialog.contains(field)) {
+        return;
+      }
+
+      var fieldRect = field.getBoundingClientRect();
+      var bodyRect = dialogBody.getBoundingClientRect();
+      var actionsRect = dialogActions
+        ? dialogActions.getBoundingClientRect()
+        : null;
+      var topLimit = bodyRect.top + 10;
+      var bottomLimit = actionsRect
+        ? actionsRect.top - 8
+        : bodyRect.bottom - 10;
+      var delta = 0;
+
+      if (fieldRect.height > bottomLimit - topLimit) {
+        delta = fieldRect.top - topLimit;
+      } else if (fieldRect.bottom > bottomLimit) {
+        delta = fieldRect.bottom - bottomLimit;
+      } else if (fieldRect.top < topLimit) {
+        delta = fieldRect.top - topLimit;
+      }
+
+      if (delta) dialogBody.scrollTop += Math.ceil(delta);
+
+      /* On a very short screen the field can still sit under the action bar;
+         scroll the rest of the way rather than leave the caret hidden. */
+      if (
+        field.getBoundingClientRect().bottom > bottomLimit &&
+        dialogBody.scrollTop < dialogBody.scrollHeight - dialogBody.clientHeight
+      ) {
+        dialogBody.scrollTop = dialogBody.scrollHeight;
+      }
+    }
+
+    function scheduleReveal(delay) {
+      window.clearTimeout(revealTimer);
+      revealTimer = window.setTimeout(revealActiveField, delay);
+    }
+
+    function onViewportChange() {
+      queueViewportSync();
+
+      if (resetDialog.open) scheduleReveal(140);
+    }
+
+    resetDialog.addEventListener("focusin", function () {
+      scheduleReveal(280);
+    });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", onViewportChange);
+      window.visualViewport.addEventListener("scroll", onViewportChange);
+    }
+
+    window.addEventListener("resize", onViewportChange);
+
+    function lockPageScroll() {
+      var doc = document.documentElement;
+      var gap = window.innerWidth - doc.clientWidth;
+
+      lockedScrollY = window.scrollY || window.pageYOffset || 0;
+
+      if (gap > 0) doc.style.setProperty("--scrollbar-gap", gap + "px");
+
+      doc.setAttribute("data-dialog-open", "true");
+    }
+
+    function unlockPageScroll() {
+      var doc = document.documentElement;
+
+      doc.removeAttribute("data-dialog-open");
+      doc.style.removeProperty("--scrollbar-gap");
+
+      /* iOS Safari can pan the page to reach a focused field even with the
+         body locked; put it back where the user left it. */
+      if ((window.scrollY || window.pageYOffset) !== lockedScrollY) {
+        window.scrollTo(0, lockedScrollY);
+      }
+    }
   }
 
   /* ---------- Clock loop -------------------------------------------------- */

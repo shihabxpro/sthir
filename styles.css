@@ -717,10 +717,22 @@ html[data-privacy="on"] .main {
 
 /* Reset confirmation */
 .confirm {
+  position: fixed;
+  /* Centred inside the *visual* viewport: --vv-* follow the on-screen
+     keyboard, --vp-height is the layout viewport. Without those vars the
+     calc collapses to 0 and the dialog sits exactly where it did before. */
+  top: var(--vv-top, 0px);
+  bottom: calc(
+    var(--vp-height, 100dvh) - var(--vv-top, 0px) - var(--vv-height, 100dvh)
+  );
+  inset-inline: 0;
   max-width: none;
+  max-height: none;
+  margin: auto;
   padding: 0;
   border: none;
   background: transparent;
+  overflow: visible;
   color: var(--ink);
 }
 
@@ -732,14 +744,30 @@ html[data-privacy="on"] .main {
 
 .confirm__body {
   width: min(380px, calc(100vw - 32px));
-  max-height: min(90dvh, 760px);
+  max-height: min(calc(var(--vv-height, 100dvh) - 16px), 760px);
   padding: 22px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scroll-padding-bottom: 96px;
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
   box-shadow: 0 24px 60px -30px rgba(31, 43, 40, 0.6);
+}
+
+/* The page behind the modal never scrolls; the dialog body is the only
+   scroll container, so wheel/touch chaining cannot reach the tabbar.
+   The :has() rule follows the real [open] state, so the page can never be
+   left locked even if the close event is delayed. */
+html[data-dialog-open="true"],
+html[data-dialog-open="true"] body,
+html:has(dialog.confirm[open]) {
+  overflow: hidden;
+}
+
+html[data-dialog-open="true"] body {
+  padding-right: var(--scrollbar-gap, 0px);
 }
 
 .confirm__title {
@@ -851,6 +879,22 @@ html[data-privacy="on"] .main {
   min-height: 92px;
   resize: vertical;
   line-height: 1.5;
+  overscroll-behavior: contain;
+}
+
+/* A little tuck space so the note can scroll fully clear of the sticky
+   action bar once the keyboard eats the bottom of the screen. */
+.confirm__body .field:last-of-type {
+  padding-bottom: 10px;
+}
+
+/* iOS zooms the whole page when a focused field is under 16px, which is the
+   main "the modal suddenly jumped" report on iPhone. Keep the look, stop the
+   zoom. */
+@supports (-webkit-touch-callout: none) {
+  .field__input {
+    font-size: 16px;
+  }
 }
 
 .confirm__actions {
@@ -869,6 +913,25 @@ html[data-privacy="on"] .main {
 /* The scroll container itself is not an interactive control. */
 .confirm__body:focus-visible {
   outline: none;
+}
+
+/* Landscape phones (and tiny screens) with the keyboard up leave barely
+   200px of height. Trim the chrome — not the type or the shape — so the
+   note and the action bar still fit without overlapping. The class is
+   toggled from JS off the visual viewport, so it never shows on a normal
+   portrait screen. */
+.confirm.is-compact .confirm__body {
+  padding: 14px;
+}
+
+.confirm.is-compact .confirm__actions {
+  margin: 14px -14px -14px;
+  padding: 10px 14px 12px;
+  gap: 6px;
+}
+
+.confirm.is-compact .field__input--area {
+  min-height: 64px;
 }
 
 .btn {
