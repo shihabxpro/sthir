@@ -1,0 +1,871 @@
+/* ==========================================================================
+   স্থির — navigation shell, live journey and history
+   - hash routes keep aria-current="page" in sync
+   - the eye-off button toggles a private (blurred) screen
+   - home dial, rank page and history all read the same startedAt timestamp
+   ========================================================================== */
+
+(function () {
+  "use strict";
+
+  var ROUTES = ["#/home", "#/rank", "#/history", "#/settings"];
+  var navLinks = Array.prototype.slice.call(
+    document.querySelectorAll("[data-nav-route]")
+  );
+  var pages = Array.prototype.slice.call(
+    document.querySelectorAll("[data-page]")
+  );
+
+  /* ---------- Active route ------------------------------------------------ */
+
+  function currentRoute() {
+    var hash = window.location.hash;
+    return ROUTES.indexOf(hash) !== -1 ? hash : "#/home";
+  }
+
+  function syncActiveRoute() {
+    var route = currentRoute();
+    var pageName = route.replace("#/", "");
+
+    navLinks.forEach(function (link) {
+      if (link.getAttribute("href") === route) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+
+    pages.forEach(function (page) {
+      page.hidden = page.getAttribute("data-page") !== pageName;
+    });
+  }
+
+  window.addEventListener("hashchange", syncActiveRoute);
+  syncActiveRoute();
+
+  /* ---------- Journey data ------------------------------------------------ */
+
+  var STORAGE_KEY = "sthir:startedAt";
+  var RUNS_KEY = "sthir:runs";
+  var DAY_SECONDS = 86400;
+  var DAY_MS = 86400000;
+  var MAX_RUNS = 30;
+
+  var RANKS = [
+    { days: 0, name: "নবীন", en: "Beginner" },
+    { days: 3, name: "জাগরণ", en: "Awakening" },
+    { days: 7, name: "সুশৃঙ্খল", en: "Disciplined" },
+    { days: 14, name: "একাগ্র", en: "Focused" },
+    { days: 21, name: "অবিচল", en: "Resilient" },
+    { days: 30, name: "যোদ্ধা", en: "Warrior" },
+    { days: 45, name: "রক্ষক", en: "Guardian" },
+    { days: 60, name: "শীর্ষ", en: "Elite" },
+    { days: 90, name: "মাস্টার", en: "Master" },
+    { days: 120, name: "কিংবদন্তি", en: "Legend" },
+    { days: 180, name: "গ্র্যান্ডমাস্টার", en: "Grandmaster" },
+    { days: 365, name: "চ্যাম্পিয়ন", en: "Champion" }
+  ];
+
+  var bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+  var bnMonths = [
+    "জানু", "ফেব", "মার্চ", "এপ্রিল", "মে", "জুন",
+    "জুলাই", "আগস্ট", "সেপ্টে", "অক্টোব", "নভে", "ডিসে"
+  ];
+
+  var RESET_REASONS = {
+    porn: "পর্নোগ্রাফিক কনটেন্ট দেখেছি",
+    facebook: "ফেসবুক / ইনস্টাগ্রামে অনুপযুক্ত কনটেন্ট দেখেছি",
+    social: "অন্যান্য সোশ্যাল মিডিয়ায় অনুপযুক্ত কনটেন্ট দেখেছি",
+    web: "অন্য ওয়েবসাইট বা অ্যাপে অনুপযুক্ত কনটেন্ট দেখেছি",
+    multiple: "একাধিক সূত্রে অনুপযুক্ত কনটেন্ট দেখেছি",
+    other: "অন্য কিছু",
+    /* Earlier builds saved these codes; keep their labels readable. */
+    explicit: "অশ্লীল কনটেন্ট দেখেছি",
+    commitment: "নিজের প্রতিশ্রুতি ভেঙেছি",
+    fresh: "নতুন করে শুরু করতে চাই"
+  };
+
+  var CHECK_ICON =
+    '<svg class="step__stateicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+    '<path d="m5.5 12.5 4.3 4.3 8.7-9" />' +
+    "</svg>";
+
+  var LOCK_ICON =
+    '<svg class="step__stateicon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false">' +
+    '<rect x="5" y="10.5" width="14" height="9.5" rx="2" />' +
+    '<path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />' +
+    "</svg>";
+
+  function toBengali(value) {
+    return String(value).replace(/[0-9]/g, function (digit) {
+      return bnDigits[Number(digit)];
+    });
+  }
+
+  function pad2(value) {
+    return value < 10 ? "0" + value : String(value);
+  }
+
+  function formatDate(timestamp, withYear) {
+    var date = new Date(timestamp);
+    var text = toBengali(date.getDate()) + " " + bnMonths[date.getMonth()];
+
+    if (withYear) {
+      text += " " + toBengali(date.getFullYear());
+    }
+
+    return text;
+  }
+
+  function formatRunRange(run) {
+    var start = new Date(run.startedAt);
+    var end = new Date(run.endedAt);
+    var nowYear = new Date().getFullYear();
+    var withYear =
+      start.getFullYear() !== nowYear || end.getFullYear() !== nowYear;
+
+    return (
+      "শুরু " +
+      formatDate(run.startedAt, withYear) +
+      " · রিসেট " +
+      formatDate(run.endedAt, withYear)
+    );
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (character) {
+      return (
+        {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        }[character] || character
+      );
+    });
+  }
+
+  /* Only these two keys are ever written; check-ins stay untouched. */
+  function saveStartedAt(value) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(value));
+    } catch (error) {
+      /* Private mode / storage blocked: keep counting in memory. */
+    }
+  }
+
+  function loadStartedAt() {
+    var stored = null;
+
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY);
+    } catch (error) {
+      stored = null;
+    }
+
+    var value = Number(stored);
+    var valid =
+      stored !== null && isFinite(value) && value > 0 && value <= Date.now();
+
+    if (!valid) {
+      value = Date.now();
+      saveStartedAt(value);
+    }
+
+    return value;
+  }
+
+  function loadRuns() {
+    var parsed = [];
+
+    try {
+      parsed = JSON.parse(window.localStorage.getItem(RUNS_KEY) || "[]");
+    } catch (error) {
+      parsed = [];
+    }
+
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter(function (run) {
+        return (
+          run &&
+          isFinite(run.startedAt) &&
+          isFinite(run.endedAt) &&
+          run.endedAt >= run.startedAt
+        );
+      })
+      .map(function (run) {
+        var reason =
+          typeof run.reason === "string" && RESET_REASONS[run.reason]
+            ? run.reason
+            : "";
+
+        return {
+          startedAt: Number(run.startedAt),
+          endedAt: Number(run.endedAt),
+          days:
+            typeof run.days === "number" && isFinite(run.days)
+              ? Math.max(0, Math.floor(run.days))
+              : null,
+          rank: typeof run.rank === "string" ? run.rank.slice(0, 40) : "",
+          reason: reason,
+          note: typeof run.note === "string" ? run.note.slice(0, 300) : ""
+        };
+      })
+      .sort(function (a, b) {
+        return b.endedAt - a.endedAt;
+      })
+      .slice(0, MAX_RUNS);
+  }
+
+  function saveRuns() {
+    try {
+      window.localStorage.setItem(RUNS_KEY, JSON.stringify(runs));
+    } catch (error) {
+      /* History stays in memory when storage is unavailable. */
+    }
+  }
+
+  var startedAt = loadStartedAt();
+  var runs = loadRuns();
+
+  function rankIndexForDays(days) {
+    var index = 0;
+
+    for (var i = 0; i < RANKS.length; i += 1) {
+      if (days >= RANKS[i].days) index = i;
+    }
+
+    return index;
+  }
+
+  /* ---------- Element references ----------------------------------------- */
+
+  var dial = document.querySelector("[data-dial]");
+  var daysEl = document.querySelector("[data-days]");
+  var rankNameEl = document.querySelector("[data-rank-name]");
+  var nextRankLabelEl = document.querySelector("[data-next-rank-label]");
+  var nextRankNameEl = document.querySelector("[data-next-rank-name]");
+  var nextRankLeftEl = document.querySelector("[data-next-rank-left]");
+  var nextRankBar = document.querySelector("[data-next-rank-bar]");
+  var nextRankProgress = document.querySelector("[data-next-rank-progress]");
+  var secondsRing = document.querySelector("[data-progress-seconds]");
+  var rankRing = document.querySelector("[data-progress-rank]");
+  var hoursEl = document.querySelector('[data-unit="hours"]');
+  var minutesEl = document.querySelector('[data-unit="minutes"]');
+  var secondsEl = document.querySelector('[data-unit="seconds"]');
+  var resetButton = document.querySelector("[data-timer-reset]");
+  var resetDialog = document.getElementById("reset-dialog");
+  var resetNote = document.getElementById("reset-note");
+  var resetReasonEls = Array.prototype.slice.call(
+    document.querySelectorAll('[name="reason"]')
+  );
+  var toastEl = document.querySelector("[data-toast]");
+  var toastCloseEl = document.querySelector("[data-toast-close]");
+  var toastTimer = null;
+
+  var rankCardNameEl = document.querySelector("[data-rank-current]");
+  var rankCardEnEl = document.querySelector("[data-rank-current-en]");
+  var rankBadgeSvg = document.querySelector("[data-rank-badge] svg");
+  var rankProgressEl = document.querySelector("[data-rank-progress]");
+  var rankProgressBarEl = document.querySelector("[data-rank-progress-bar]");
+  var rankProgressLabelEl = document.querySelector(
+    "[data-rank-progress-label]"
+  );
+  var rankProgressCountEl = document.querySelector(
+    "[data-rank-progress-count]"
+  );
+  var rankHintEl = document.querySelector("[data-rank-hint]");
+  var statDaysEl = document.querySelector("[data-stat-days]");
+  var statStartEl = document.querySelector("[data-stat-start]");
+  var stepEls = Array.prototype.slice.call(
+    document.querySelectorAll("[data-step]")
+  );
+  var stepsCountEl = document.querySelector("[data-steps-count]");
+  var summaryEls = Array.prototype.slice.call(
+    document.querySelectorAll("[data-summary]")
+  );
+  var stageEls = {};
+
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-stage-role]"),
+    function (element) {
+      stageEls[element.getAttribute("data-stage-role")] = element;
+    }
+  );
+
+  var milestonesEl = document.querySelector("[data-milestones]");
+  var journeySinceEl = document.querySelector("[data-journey-since]");
+  var runsEl = document.querySelector("[data-runs]");
+  var runsCountEl = document.querySelector("[data-runs-count]");
+  var historyEmptyEl = document.querySelector("[data-history-empty]");
+
+  var secondsLength = secondsRing
+    ? 2 * Math.PI * secondsRing.r.baseVal.value
+    : 0;
+  var rankLength = rankRing ? 2 * Math.PI * rankRing.r.baseVal.value : 0;
+
+  if (secondsRing) {
+    secondsRing.style.strokeDasharray =
+      secondsLength + " " + secondsLength;
+  }
+
+  if (rankRing) {
+    rankRing.style.strokeDasharray = rankLength + " " + rankLength;
+  }
+
+  /* ---------- Home render ------------------------------------------------- */
+
+  function renderHome(elapsed, days) {
+    if (!dial || !daysEl) return;
+
+    var hours = Math.floor((elapsed % DAY_SECONDS) / 3600);
+    var minutes = Math.floor((elapsed % 3600) / 60);
+    var seconds = elapsed % 60;
+
+    daysEl.textContent = toBengali(days);
+    hoursEl.textContent = toBengali(pad2(hours));
+    minutesEl.textContent = toBengali(pad2(minutes));
+    secondsEl.textContent = toBengali(pad2(seconds));
+
+    /* Ring 1: one full turn every 60 seconds. */
+    if (secondsRing) {
+      secondsRing.style.strokeDashoffset = String(
+        secondsLength * (1 - seconds / 60)
+      );
+    }
+
+    /* Ring 2: progress from the current rank to the next one. */
+    var currentIndex = rankIndexForDays(days);
+    var currentRank = RANKS[currentIndex];
+    var nextRank = RANKS[currentIndex + 1] || null;
+    var rankFraction = 1;
+
+    if (nextRank) {
+      var tierStart = currentRank.days * DAY_SECONDS;
+      var tierEnd = nextRank.days * DAY_SECONDS;
+
+      rankFraction = Math.min(
+        1,
+        Math.max(0, (elapsed - tierStart) / (tierEnd - tierStart))
+      );
+
+      var daysLeft = Math.ceil(
+        (nextRank.days * DAY_SECONDS - elapsed) / DAY_SECONDS
+      );
+
+      nextRankLabelEl.textContent = "পরের র‍্যাঙ্ক";
+      nextRankNameEl.textContent = nextRank.name;
+      nextRankLeftEl.textContent = "আর " + toBengali(daysLeft) + " দিন";
+      nextRankBar.style.width = Math.round(rankFraction * 100) + "%";
+
+      nextRankProgress.setAttribute(
+        "aria-valuemin",
+        String(currentRank.days)
+      );
+      nextRankProgress.setAttribute("aria-valuemax", String(nextRank.days));
+      nextRankProgress.setAttribute(
+        "aria-valuenow",
+        String(Math.min(days, nextRank.days))
+      );
+      nextRankProgress.setAttribute(
+        "aria-label",
+        nextRank.name + " পর্যন্ত অগ্রগতি"
+      );
+    } else {
+      nextRankLabelEl.textContent = "সর্বোচ্চ র‍্যাঙ্ক";
+      nextRankNameEl.textContent = currentRank.name;
+      nextRankLeftEl.textContent = "শীর্ষে আছেন";
+      nextRankBar.style.width = "100%";
+
+      nextRankProgress.setAttribute("aria-valuemax", "100");
+      nextRankProgress.setAttribute("aria-valuenow", "100");
+      nextRankProgress.setAttribute(
+        "aria-label",
+        "সর্বোচ্চ র‍্যাঙ্কে পৌঁছেছেন"
+      );
+    }
+
+    if (rankRing) {
+      rankRing.style.strokeDashoffset = String(
+        rankLength * (1 - rankFraction)
+      );
+    }
+
+    rankNameEl.textContent = currentRank.name;
+
+    dial.setAttribute(
+      "aria-label",
+      "শুরু থেকে " +
+        toBengali(days) +
+        " দিন " +
+        toBengali(hours) +
+        " ঘণ্টা " +
+        toBengali(minutes) +
+        " মিনিট " +
+        toBengali(seconds) +
+        " সেকেন্ড, র‍্যাঙ্ক " +
+        currentRank.name
+    );
+  }
+
+  /* ---------- Rank render ------------------------------------------------ */
+
+  function iconNode(index) {
+    var row = stepEls[index];
+
+    return row ? row.querySelector(".step__icon svg") : null;
+  }
+
+  function iconMarkup(index) {
+    var svg = iconNode(index);
+
+    return svg ? svg.outerHTML : "";
+  }
+
+  function setStage(element, rank, tag, state) {
+    if (!element) return;
+
+    if (!rank) {
+      element.hidden = true;
+      return;
+    }
+
+    element.hidden = false;
+    element.className = "stage stage--" + state;
+    element.innerHTML =
+      '<span class="stage__tag">' +
+      tag +
+      '</span><span class="stage__name">' +
+      rank.name +
+      '</span><span class="stage__meta">' +
+      toBengali(rank.days) +
+      " দিন</span>";
+  }
+
+  function renderStages(index) {
+    setStage(stageEls.prev, index > 0 ? RANKS[index - 1] : null, "আগের", "done");
+    setStage(stageEls.current, RANKS[index], "এখন", "current");
+    setStage(
+      stageEls.next,
+      RANKS[index + 1] || null,
+      "পরের",
+      "locked"
+    );
+  }
+
+  function renderSteps(index) {
+    stepEls.forEach(function (element, i) {
+      var state =
+        i < index ? "done" : i === index ? "current" : "locked";
+
+      element.className = "step step--" + state;
+
+      if (state === "current") {
+        element.setAttribute("aria-current", "step");
+      } else {
+        element.removeAttribute("aria-current");
+      }
+
+      var meta = element.querySelector(".step__meta");
+      if (!meta) return;
+
+      if (state === "current") {
+        meta.className = "step__meta step__meta--now";
+        meta.textContent = "এখন";
+        return;
+      }
+
+      meta.className = "step__meta";
+
+      if (state === "done") {
+        meta.innerHTML =
+          '<span class="sr-only">আনলক</span>' +
+          CHECK_ICON +
+          toBengali(RANKS[i].days) +
+          " দিন";
+      } else {
+        meta.innerHTML =
+          '<span class="sr-only">লক</span>' +
+          LOCK_ICON +
+          toBengali(RANKS[i].days) +
+          " দিন";
+      }
+    });
+  }
+
+  function renderSummary(index) {
+    summaryEls.forEach(function (element) {
+      var key = element.getAttribute("data-summary");
+      var value = RANKS.length;
+
+      if (key === "unlocked") value = index + 1;
+      if (key === "remain") value = RANKS.length - index - 1;
+
+      element.textContent = toBengali(value);
+    });
+
+    if (stepsCountEl) {
+      stepsCountEl.textContent = toBengali(RANKS.length) + "টি";
+    }
+  }
+
+  function renderRank(days) {
+    if (!rankCardNameEl) return;
+
+    var index = rankIndexForDays(days);
+    var current = RANKS[index];
+    var next = RANKS[index + 1] || null;
+
+    rankCardNameEl.textContent = current.name;
+
+    if (rankCardEnEl) {
+      rankCardEnEl.textContent =
+        current.en + " · " + toBengali(current.days) + " দিন";
+    }
+
+    if (rankBadgeSvg) {
+      var badgeSource = iconNode(index);
+
+      if (badgeSource) rankBadgeSvg.innerHTML = badgeSource.innerHTML;
+    }
+
+    if (next) {
+      rankProgressLabelEl.textContent = "পরের ধাপ — " + next.name;
+      rankProgressCountEl.textContent =
+        toBengali(days) + " / " + toBengali(next.days) + " দিন";
+      rankProgressBarEl.style.width =
+        Math.round(Math.min(1, days / next.days) * 100) + "%";
+
+      rankProgressEl.setAttribute("aria-valuemin", "0");
+      rankProgressEl.setAttribute("aria-valuemax", String(next.days));
+      rankProgressEl.setAttribute(
+        "aria-valuenow",
+        String(Math.min(days, next.days))
+      );
+      rankProgressEl.setAttribute(
+        "aria-label",
+        next.name + " ধাপের অগ্রগতি"
+      );
+
+      rankHintEl.textContent =
+        "আর " +
+        toBengali(next.days - days) +
+        " দিন, তারপর " +
+        next.name +
+        "।";
+    } else {
+      rankProgressLabelEl.textContent = "সর্বোচ্চ ধাপ";
+      rankProgressCountEl.textContent = toBengali(days) + " দিন";
+      rankProgressBarEl.style.width = "100%";
+
+      rankProgressEl.setAttribute("aria-valuemin", "0");
+      rankProgressEl.setAttribute("aria-valuemax", "100");
+      rankProgressEl.setAttribute("aria-valuenow", "100");
+      rankProgressEl.setAttribute(
+        "aria-label",
+        "সর্বোচ্চ ধাপে পৌঁছেছেন"
+      );
+
+      rankHintEl.textContent = "সর্বোচ্চ ধাপে আছেন — অভিনন্দন।";
+    }
+
+    if (statDaysEl) statDaysEl.textContent = toBengali(days) + " দিন";
+
+    if (statStartEl) statStartEl.textContent = formatDate(startedAt, true);
+
+    renderStages(index);
+    renderSteps(index);
+    renderSummary(index);
+  }
+
+  /* ---------- History render --------------------------------------------- */
+
+  function milestoneMarkup(rank, index, meta, state) {
+    var stateIcon = state === "done" ? CHECK_ICON : LOCK_ICON;
+    var srText = state === "done" ? "আনলক" : "লক";
+
+    return (
+      '<li class="step step--' +
+      state +
+      '">' +
+      '<span class="step__icon" aria-hidden="true">' +
+      iconMarkup(index) +
+      "</span>" +
+      '<span class="step__body">' +
+      '<span class="step__name">' +
+      rank.name +
+      "</span>" +
+      '<span class="step__en">' +
+      rank.en +
+      "</span>" +
+      "</span>" +
+      '<span class="step__meta">' +
+      '<span class="sr-only">' +
+      srText +
+      "</span>" +
+      stateIcon +
+      meta +
+      "</span>" +
+      "</li>"
+    );
+  }
+
+  function runMarkup(run) {
+    var days =
+      typeof run.days === "number" && isFinite(run.days)
+        ? run.days
+        : Math.max(
+            0,
+            Math.floor((run.endedAt - run.startedAt) / DAY_MS)
+          );
+    var index = rankIndexForDays(days);
+    var rankName = run.rank || RANKS[index].name;
+    var daysText =
+      days < 1 ? "১ দিনের কম" : toBengali(days) + " দিন";
+    var reason = RESET_REASONS[run.reason] || "";
+    var note = run.note.trim();
+    var achievements = [];
+
+    for (var i = 0; i <= index; i += 1) {
+      achievements.push(RANKS[i].name);
+    }
+
+    return (
+      '<li class="run">' +
+      '<span class="run__icon" aria-hidden="true">' +
+      iconMarkup(index) +
+      "</span>" +
+      '<div class="run__body">' +
+      '<div class="run__top">' +
+      '<span class="run__days">' +
+      daysText +
+      "</span>" +
+      '<span class="run__rank">' +
+      rankName +
+      "</span>" +
+      "</div>" +
+      '<p class="run__dates">' +
+      formatRunRange(run) +
+      "</p>" +
+      '<p class="run__ranks"><span class="run__ranks-label">অর্জন</span> ' +
+      achievements.join(" · ") +
+      "</p>" +
+      (reason
+        ? '<p class="run__reason">কারণ — ' +
+          escapeHtml(reason) +
+          "</p>"
+        : "") +
+      (note
+        ? '<p class="run__note">' + escapeHtml(note) + "</p>"
+        : "") +
+      "</div>" +
+      "</li>"
+    );
+  }
+
+  function renderRuns() {
+    if (!runsEl) return;
+
+    if (!runs.length) {
+      runsEl.hidden = true;
+
+      if (runsCountEl) runsCountEl.hidden = true;
+      if (historyEmptyEl) historyEmptyEl.hidden = false;
+
+      return;
+    }
+
+    runsEl.hidden = false;
+
+    if (historyEmptyEl) historyEmptyEl.hidden = true;
+
+    if (runsCountEl) {
+      runsCountEl.hidden = false;
+      runsCountEl.textContent = toBengali(runs.length) + "টি";
+    }
+
+    runsEl.innerHTML = runs.map(runMarkup).join("");
+  }
+
+  function renderHistory(days) {
+    if (!milestonesEl) return;
+
+    var index = rankIndexForDays(days);
+    var html = "";
+
+    for (var i = index; i >= 0; i -= 1) {
+      html += milestoneMarkup(
+        RANKS[i],
+        i,
+        formatDate(startedAt + RANKS[i].days * DAY_MS, false),
+        "done"
+      );
+    }
+
+    var next = RANKS[index + 1];
+
+    if (next) {
+      html += milestoneMarkup(
+        next,
+        index + 1,
+        "আর " + toBengali(next.days - days) + " দিন",
+        "locked"
+      );
+    }
+
+    milestonesEl.innerHTML = html;
+
+    if (journeySinceEl) {
+      journeySinceEl.textContent = "শুরু " + formatDate(startedAt, false);
+    }
+
+    renderRuns();
+  }
+
+  /* ---------- Reset ------------------------------------------------------- */
+
+  var lastRenderedDay = null;
+
+  function hideToast() {
+    if (toastTimer) {
+      window.clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+
+    if (toastEl) toastEl.hidden = true;
+  }
+
+  function showToast() {
+    if (!toastEl) return;
+
+    hideToast();
+    toastEl.hidden = false;
+
+    toastTimer = window.setTimeout(hideToast, 5200);
+  }
+
+  if (toastCloseEl) {
+    toastCloseEl.addEventListener("click", hideToast);
+  }
+
+  if (resetButton && resetDialog) {
+    resetButton.addEventListener("click", function () {
+      resetDialog.returnValue = "";
+
+      if (resetNote) resetNote.value = "";
+
+      resetReasonEls.forEach(function (element) {
+        element.checked = false;
+      });
+
+      if (typeof resetDialog.showModal === "function") {
+        resetDialog.showModal();
+      } else {
+        resetDialog.setAttribute("open", "");
+      }
+
+      if (resetReasonEls.length) resetReasonEls[0].focus();
+    });
+
+    resetDialog.addEventListener("close", function () {
+      if (resetDialog.returnValue === "reset") {
+        var endedAt = Date.now();
+        var days = Math.max(
+          0,
+          Math.floor((endedAt - startedAt) / DAY_MS)
+        );
+        var rankName = RANKS[rankIndexForDays(days)].name;
+        var note = resetNote
+          ? resetNote.value.trim().slice(0, 300)
+          : "";
+        var reason = "";
+
+        resetReasonEls.forEach(function (element) {
+          if (element.checked) reason = element.value;
+        });
+
+        runs.unshift({
+          startedAt: startedAt,
+          endedAt: endedAt,
+          days: days,
+          rank: rankName,
+          reason: reason,
+          note: note
+        });
+        runs = runs.slice(0, MAX_RUNS);
+        saveRuns();
+
+        startedAt = endedAt;
+        saveStartedAt(startedAt);
+
+        lastRenderedDay = null;
+        renderAll(true);
+        showToast();
+      }
+
+      resetButton.focus();
+    });
+  }
+
+  /* ---------- Clock loop -------------------------------------------------- */
+
+  function renderAll(force) {
+    var elapsed = Math.max(
+      0,
+      Math.floor((Date.now() - startedAt) / 1000)
+    );
+    var days = Math.floor(elapsed / DAY_SECONDS);
+
+    renderHome(elapsed, days);
+
+    if (force || days !== lastRenderedDay) {
+      lastRenderedDay = days;
+      renderRank(days);
+      renderHistory(days);
+    }
+  }
+
+  renderAll(true);
+  window.setInterval(function () {
+    renderAll(false);
+  }, 1000);
+
+  /* ---------- Screen hide / privacy mode --------------------------------- */
+
+  var privacyButtons = Array.prototype.slice.call(
+    document.querySelectorAll("[data-privacy-toggle]")
+  );
+
+  function setPrivacy(isOn) {
+    document.documentElement.setAttribute(
+      "data-privacy",
+      isOn ? "on" : "off"
+    );
+
+    var label = isOn ? "স্ক্রিন দেখান" : "স্ক্রিন লুকান";
+
+    privacyButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", String(isOn));
+      button.setAttribute("aria-label", label);
+      button.setAttribute("title", label);
+
+      var hiddenIcon = button.querySelector('[data-icon="off"]');
+      var shownIcon = button.querySelector('[data-icon="on"]');
+
+      if (hiddenIcon) hiddenIcon.hidden = isOn;
+      if (shownIcon) shownIcon.hidden = !isOn;
+    });
+  }
+
+  privacyButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      var isOn = button.getAttribute("aria-pressed") !== "true";
+      setPrivacy(isOn);
+    });
+  });
+
+  setPrivacy(false);
+})();
