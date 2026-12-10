@@ -833,6 +833,94 @@
     renderAll(false);
   }, 1000);
 
+  /* ---------- Install prompt and offline copy ----------------------------- */
+
+  var installButton = document.querySelector("[data-install]");
+  var installText = document.querySelector("[data-install-text]");
+  var offlineText = document.querySelector("[data-offline-text]");
+  var offlineBadge = document.querySelector("[data-offline-badge]");
+  var installPrompt = null;
+
+  function isStandaloneMode() {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function updateInstallCard() {
+    if (!installText) return;
+
+    if (isStandaloneMode()) {
+      installText.textContent =
+        "অ্যাপ ইনস্টল করা আছে — হোম স্ক্রিনের আইকন থেকেই খুলুন।";
+      if (installButton) installButton.hidden = true;
+      return;
+    }
+
+    if (installPrompt) {
+      installText.textContent =
+        "হোম স্ক্রিনে যোগ করলে অ্যাপের মতোই খোলে — ঠিকানা বার ছাড়া, ইন্টারনেট ছাড়াও।";
+      if (installButton) installButton.hidden = false;
+      return;
+    }
+
+    if (installButton) installButton.hidden = true;
+    installText.textContent =
+      "ব্রাউজারের মেনু থেকে “হোম স্ক্রিনে যোগ করুন” বা “Install app” বেছে নিন।";
+  }
+
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    installPrompt = event;
+    updateInstallCard();
+  });
+
+  window.addEventListener("appinstalled", function () {
+    installPrompt = null;
+    updateInstallCard();
+  });
+
+  if (installButton) {
+    installButton.addEventListener("click", function () {
+      if (!installPrompt) return;
+
+      installPrompt.prompt();
+      installPrompt.userChoice.then(function () {
+        installPrompt = null;
+        updateInstallCard();
+      });
+    });
+  }
+
+  updateInstallCard();
+
+  if (
+    "serviceWorker" in navigator &&
+    window.location.protocol.indexOf("http") === 0
+  ) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(function () {
+          if (offlineText) {
+            offlineText.textContent =
+              "অ্যাপের ফাইলগুলো এই ডিভাইসে জমা আছে — ইন্টারনেট ছাড়াও খুলবে।";
+          }
+          if (offlineBadge) offlineBadge.hidden = false;
+        })
+        .catch(function () {
+          if (offlineText) {
+            offlineText.textContent =
+              "এই ব্রাউজারে অফলাইন কপি চালু করা গেল না।";
+          }
+        });
+    });
+  } else if (offlineText) {
+    offlineText.textContent =
+      "অফলাইন কপি তখনই কাজ করে, যখন অ্যাপটি ওয়েব সার্ভার থেকে খোলা হয়।";
+  }
+
   /* ---------- Screen hide / privacy mode --------------------------------- */
 
   var privacyButtons = Array.prototype.slice.call(

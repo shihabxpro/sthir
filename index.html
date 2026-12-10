@@ -4,16 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f3f0e8" />
-  <meta name="description" content="স্থির — দৈনন্দিন মনের যত্ন আর শান্ত অভ্যাসের জন্য একটি বাংলা ওয়েলবিয়িং অ্যাপ।" />
-  <title>স্থির — শান্ত ওয়েলবিয়িং</title>
+  <meta name="description" content="স্থির — নিজের পরিষ্কার দিনের হিসাব রাখার ছোট, শান্ত অ্যাপ। লাইভ কাউন্টার, র্যাঙ্ক আর হিস্টরি, সব ডেটা শুধু আপনার ফোনে।" />
+  <title>স্থির — পরিষ্কার দিনের হিসাব</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="application-name" content="স্থির" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="স্থির" />
+  <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
+  <link rel="stylesheet" href="fonts/anek-bangla.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -634,6 +637,46 @@
         </section>
 
         <p class="gentle-note">পুরো হিস্টরি শুধু এই ডিভাইসেই জমা থাকে।</p>
+      </section>
+
+      <section class="page page--settings" data-page="settings" hidden aria-labelledby="settings-title">
+        <header class="page__head">
+          <h1 id="settings-title">সেটিংস</h1>
+          <p class="page__sub">অ্যাপ ইনস্টল, অফলাইন আর আপনার ডেটা — সব এক জায়গায়।</p>
+        </header>
+
+        <section class="setting-card" aria-labelledby="install-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="install-title">ফোনে ইনস্টল করুন</h2>
+            <p class="setting-card__text" data-install-text>
+              হোম স্ক্রিনে যোগ করলে অ্যাপের মতোই খোলে — ঠিকানা বার ছাড়া, ইন্টারনেট ছাড়াও।
+            </p>
+          </div>
+          <button class="btn btn--solid setting-card__action" type="button" data-install hidden>
+            ইনস্টল করুন
+          </button>
+        </section>
+
+        <section class="setting-card" aria-labelledby="offline-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="offline-title">অফলাইন কপি</h2>
+            <p class="setting-card__text" data-offline-text>
+              অ্যাপের ফাইলগুলো এই ডিভাইসে জমা হচ্ছে…
+            </p>
+          </div>
+          <span class="setting-badge" data-offline-badge hidden>প্রস্তুত</span>
+        </section>
+
+        <section class="setting-card" aria-labelledby="data-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="data-title">আপনার ডেটা</h2>
+            <p class="setting-card__text">
+              দিনের হিসাব, র‍্যাঙ্ক আর পুরো হিস্টরি শুধু এই ডিভাইসের ব্রাউজারে জমা থাকে। কোনো সার্ভারে যায় না। ব্রাউজার ডেটা ক্লিয়ার করলে বা অ্যাপ মুছে ফেললে সেগুলোও মুছে যাবে।
+            </p>
+          </div>
+        </section>
+
+        <p class="gentle-note">স্থির · সংস্করণ ১.০ · সব ডেটা আপনার ফোনে</p>
       </section>
     </main>
   </div>

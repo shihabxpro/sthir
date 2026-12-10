@@ -1,0 +1,50 @@
+{
+  "id": "./",
+  "name": "স্থির — পরিষ্কার দিনের হিসাব",
+  "short_name": "স্থির",
+  "description": "নিজের পরিষ্কার দিনের হিসাব রাখার ছোট, শান্ত অ্যাপ। লাইভ কাউন্টার, র্যাঙ্ক আর হিস্টরি — সব ডেটা শুধু আপনার ফোনে।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#f3f0e8",
+  "theme_color": "#f3f0e8",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "পদযাত্রা",
+      "short_name": "র‍্যাঙ্ক",
+      "url": "./#/rank",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "হিস্টরি",
+      "short_name": "হিস্টরি",
+      "url": "./#/history",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
