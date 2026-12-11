@@ -713,14 +713,127 @@
       </section>
 
       <section class="page page--sos" data-page="sos" hidden aria-labelledby="sos-title">
-        <header class="page__head">
-          <h1 id="sos-title">SOS</h1>
-          <p class="page__sub">উত্তেজনা এলে এই পেজটাই প্রথম ঠিকানা।</p>
-        </header>
+        <h1 class="sr-only" id="sos-title">SOS — উত্তেজনা এলে শান্ত হওয়ার গাইড</h1>
 
-        <p class="sos-placeholder">
-          ধাপে ধাপে শান্ত হওয়ার গাইড এখানে যোগ হবে।
-        </p>
+        <div class="sos" data-sos>
+          <div class="sos__intro" data-sos-intro>
+            <span class="sos__intro-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <circle cx="12" cy="12" r="9" />
+                <circle cx="12" cy="12" r="3.6" />
+                <path d="M5.64 5.64 9.45 9.45" />
+                <path d="M18.36 5.64 14.55 9.45" />
+                <path d="M5.64 18.36 9.45 14.55" />
+                <path d="M18.36 18.36 14.55 14.55" />
+              </svg>
+            </span>
+            <p class="sos__kicker">SOS</p>
+            <h2 class="sos__title">এক মুহূর্ত থামুন</h2>
+            <p class="sos__lead">
+              উত্তেজনা এলে শরীর আর মন একসাথে দ্রুত হয়ে ওঠে। পাঁচটি ছোট ধাপে নিজেকে থামান — একবারে একটা কাজ।
+            </p>
+            <p class="sos__hint">৩ মিনিট · যেকোনো সময় বন্ধ · স্ট্রিক অক্ষত</p>
+            <button class="btn btn--solid sos__start" type="button" data-sos-start>
+              শুরু করুন
+            </button>
+          </div>
+
+          <div class="sos__run" data-sos-run hidden>
+            <div class="sos__bar">
+              <span class="sos__dots" data-sos-dots aria-hidden="true"></span>
+              <span class="sos__status" data-sos-status>ধাপ ১ / ৫</span>
+              <button class="sos__exit" type="button" data-sos-exit>বন্ধ</button>
+            </div>
+
+            <section class="sos-step" data-sos-step="1" hidden aria-labelledby="sos-step-1-title">
+              <h2 class="sos-step__title" id="sos-step-1-title" tabindex="-1">থামুন</h2>
+              <p class="sos-step__text">ফোনটা নিচে রাখুন। পিঠ সোজা করুন। শুধু শ্বাসে মন দিন।</p>
+
+              <div class="breathe">
+                <div class="breathe__ring" aria-hidden="true"></div>
+                <div class="breathe__circle" data-breathe-circle aria-hidden="true"></div>
+                <div class="breathe__face" aria-hidden="true">
+                  <span class="breathe__label" data-breathe-label>শ্বাস নিন</span>
+                  <span class="breathe__count" data-breathe-count>৪</span>
+                </div>
+              </div>
+
+              <p class="sos-step__meta" data-breathe-round>রাউন্ড ১ / ৩</p>
+            </section>
+
+            <section class="sos-step" data-sos-step="2" hidden aria-labelledby="sos-step-2-title">
+              <h2 class="sos-step__title" id="sos-step-2-title" tabindex="-1">শরীর</h2>
+              <p class="sos-step__text">শরীর নাড়ালে মনের গতি কমে। একটা একটা করে করুন।</p>
+
+              <ul class="sos-list">
+                <li>উঠে দাঁড়ান</li>
+                <li>ঘরে ২০ কদম হাঁটুন</li>
+                <li>এক গ্লাস পানি পান করুন</li>
+                <li>ঠান্ডা পানি দিয়ে মুখ ধুয়ে নিন</li>
+              </ul>
+
+              <p class="sos-timer" data-sos-timer>০১:০০</p>
+              <p class="sos-step__meta" data-sos-timer-note>বাকি সময়</p>
+            </section>
+
+            <section class="sos-step" data-sos-step="3" hidden aria-labelledby="sos-step-3-title">
+              <h2 class="sos-step__title" id="sos-step-3-title" tabindex="-1">মুখ ও দোয়া</h2>
+              <p class="sos-step__text">আস্তে করে তিনবার পড়ুন।</p>
+
+              <div class="sos-dua">
+                <p class="sos-dua__ar" lang="ar" dir="rtl">رَبِّ أَعُوذُ بِكَ مِنْ هَمَزَاتِ الشَّيَاطِينِ</p>
+                <p class="sos-dua__tr">রাব্বি আউযুবিকা মিন হামাযাতিশ শায়াতীন</p>
+                <p class="sos-dua__meaning">“হে আমার রব, শয়তানের কুমন্ত্রণা থেকে আপনার আশ্রয় চাই।”</p>
+              </div>
+
+              <div class="sos-recite">
+                <button class="btn btn--ghost sos-count" type="button" data-sos-recite>
+                  পড়েছি <span data-sos-recite-count>০ / ৩</span>
+                </button>
+                <button class="sos-skip" type="button" data-sos-skip-dua>দোয়া এড়িয়ে যান</button>
+              </div>
+            </section>
+
+            <section class="sos-step" data-sos-step="4" hidden aria-labelledby="sos-step-4-title">
+              <h2 class="sos-step__title" id="sos-step-4-title" tabindex="-1">মন সরান</h2>
+              <p class="sos-step__text">চোখ-কান-হাতকে কাজে লাগান। প্রতিটি ধাপে ১৫ সেকেন্ড।</p>
+
+              <div class="ground">
+                <span class="ground__num" data-ground-num>৫</span>
+                <p class="ground__text" data-ground-text>৫টি জিনিস দেখুন</p>
+                <span class="ground__bar"><span data-ground-bar></span></span>
+                <span class="ground__meta" data-ground-meta>১ / ৫</span>
+              </div>
+            </section>
+
+            <section class="sos-step" data-sos-step="5" hidden aria-labelledby="sos-step-5-title">
+              <h2 class="sos-step__title" id="sos-step-5-title" tabindex="-1">একটা কাজ করুন</h2>
+              <p class="sos-step__text">এখনই ছোট একটা কাজ করুন — মনের পুরোনো পথটা ভাঙবে।</p>
+
+              <div class="sos-choices" role="group" aria-label="এখনকার কাজ">
+                <button class="sos-choice" type="button" data-sos-choice aria-pressed="false">ফোনটা অন্য ঘরে রেখে আসব</button>
+                <button class="sos-choice" type="button" data-sos-choice aria-pressed="false">কাউকে ফোন করে বলব</button>
+                <button class="sos-choice" type="button" data-sos-choice aria-pressed="false">৫ মিনিটের জন্য বাইরে হাঁটব</button>
+              </div>
+            </section>
+
+            <div class="sos__actions">
+              <button class="btn btn--solid sos__next" type="button" data-sos-next>পরের ধাপ</button>
+            </div>
+          </div>
+
+          <div class="sos__end" data-sos-end hidden>
+            <span class="sos__end-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
+            <h2 class="sos__end-title" tabindex="-1">উত্তেজনা কমেছে?</h2>
+            <p class="sos__end-text">একটা ধাপ শেষ করাই যথেষ্ট। বাকিটা সময় নেবে।</p>
+            <button class="btn btn--solid sos__next" type="button" data-sos-done>হ্যাঁ, ভালো আছি</button>
+            <button class="btn btn--ghost sos__next" type="button" data-sos-again>না, আবার শুরু</button>
+          </div>
+        </div>
       </section>
     </main>
   </div>
