@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var ROUTES = ["#/home", "#/rank", "#/history", "#/settings"];
+  var ROUTES = ["#/home", "#/rank", "#/history", "#/settings", "#/help"];
   var navLinks = Array.prototype.slice.call(
     document.querySelectorAll("[data-nav-route]")
   );
@@ -233,6 +233,7 @@
   var dial = document.querySelector("[data-dial]");
   var daysEl = document.querySelector("[data-days]");
   var rankNameEl = document.querySelector("[data-rank-name]");
+  var rankIconEl = document.querySelector("[data-rank-icon]");
   var nextRankLabelEl = document.querySelector("[data-next-rank-label]");
   var nextRankNameEl = document.querySelector("[data-next-rank-name]");
   var nextRankLeftEl = document.querySelector("[data-next-rank-left]");
@@ -380,6 +381,14 @@
     }
 
     rankNameEl.textContent = currentRank.name;
+
+    if (rankIconEl) {
+      var rankIcon = iconMarkup(currentIndex);
+
+      if (rankIcon && rankIconEl.innerHTML.trim() !== rankIcon) {
+        rankIconEl.innerHTML = rankIcon;
+      }
+    }
 
     dial.setAttribute(
       "aria-label",

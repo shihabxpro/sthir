@@ -607,11 +607,16 @@ html[data-privacy="on"] .main {
   line-height: 1.4;
 }
 
-.dial__rankdot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
+.dial__rankicon {
+  display: inline-flex;
+  width: 15px;
+  height: 15px;
+  color: var(--accent-ink);
+}
+
+.dial__rankicon svg {
+  width: 15px;
+  height: 15px;
 }
 
 /* Next-rank progress, directly under the dial */
@@ -702,10 +707,10 @@ html[data-privacy="on"] .main {
   gap: 8px;
   min-height: 46px;
   padding: 0 26px;
-  border: 1px solid var(--accent-line);
+  border: 1px solid #d9aaa1;
   border-radius: 999px;
-  background: var(--accent-wash);
-  color: var(--accent-ink);
+  background: rgba(169, 86, 77, 0.07);
+  color: #a9564d;
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -720,8 +725,8 @@ html[data-privacy="on"] .main {
 }
 
 .resetbtn:hover {
-  background: rgba(47, 111, 98, 0.16);
-  border-color: var(--accent);
+  background: rgba(169, 86, 77, 0.13);
+  border-color: #c98f85;
 }
 
 /* Reset confirmation */
@@ -1687,9 +1692,28 @@ html[data-dialog-open="true"] body {
    Settings page
    ========================================================================== */
 
-.page--settings {
+.page--settings,
+.page--help {
   max-width: 720px;
   margin-inline: auto;
+}
+
+.backlink {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: var(--accent-ink);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.backlink:hover {
+  text-decoration: underline;
+}
+
+.setting-card__text a {
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .setting-card {

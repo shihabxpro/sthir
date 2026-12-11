@@ -157,7 +157,6 @@
       <section class="page page--home" data-page="home" aria-labelledby="home-title">
         <header class="page__head page__head--home">
           <h1 id="home-title">আপনার স্ট্রিক</h1>
-          <p class="page__sub">শুরু থেকে চলছে — অ্যাপ বন্ধ করলেও থামবে না।</p>
         </header>
 
         <div class="home-card">
@@ -181,7 +180,7 @@
               <p class="dial__label">চলমান স্ট্রিক</p>
               <p class="dial__days"><span data-days>০</span><span class="dial__unit">দিন</span></p>
               <p class="dial__rank">
-                <span class="dial__rankdot"></span>
+                <span class="dial__rankicon" data-rank-icon aria-hidden="true"></span>
                 <span data-rank-name>নবীন</span>
               </p>
             </div>
@@ -644,7 +643,7 @@
       <section class="page page--settings" data-page="settings" hidden aria-labelledby="settings-title">
         <header class="page__head">
           <h1 id="settings-title">সেটিংস</h1>
-          <p class="page__sub">অ্যাপ ইনস্টল, অফলাইন আর আপনার ডেটা — সব এক জায়গায়।</p>
+          <p class="page__sub">ইনস্টল, অফলাইন ও ডেটা — সব এক জায়গায়।</p>
         </header>
 
         <section class="setting-card" aria-labelledby="install-title">
@@ -679,6 +678,50 @@
         </section>
 
         <p class="gentle-note">সবর · সংস্করণ ১.০ · সব ডেটা আপনার ফোনে</p>
+      </section>
+
+      <section class="page page--help" data-page="help" hidden aria-labelledby="help-title">
+        <header class="page__head">
+          <a class="backlink" href="#/home">← হোমে ফিরুন</a>
+          <h1 id="help-title">সাহায্য</h1>
+          <p class="page__sub">কাউন্টার, র‍্যাঙ্ক আর ডেটা — সংক্ষেপে সব।</p>
+        </header>
+
+        <section class="setting-card" aria-labelledby="help-counter-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="help-counter-title">কাউন্টার কীভাবে চলে</h2>
+            <p class="setting-card__text">
+              কাউন্টার আপনার শুরুর সময় ধরে হিসাব রাখে। অ্যাপ বন্ধ থাকলেও সময় এগোয়, আবার খুললেই সঠিক দিন দেখবে। ইন্টারনেট বা অ্যাকাউন্টের দরকার নেই।
+            </p>
+          </div>
+        </section>
+
+        <section class="setting-card" aria-labelledby="help-rank-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="help-rank-title">র‍্যাঙ্ক কীভাবে বাড়ে</h2>
+            <p class="setting-card__text">
+              নির্দিষ্ট সংখ্যক দিন পূর্ণ হলে নতুন র‍্যাঙ্ক আনলক হয় — মোট ১২টি ধাপ। কোন ধাপে আছেন আর পরের ধাপে পৌঁছাতে কত দিন বাকি, তা <a href="#/rank">পদযাত্রা</a> পেজে দেখা যায়।
+            </p>
+          </div>
+        </section>
+
+        <section class="setting-card" aria-labelledby="help-reset-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="help-reset-title">রিসেট করলে কী হয়</h2>
+            <p class="setting-card__text">
+              পুরোনো স্ট্রিক মুছে যায় না। মোট দিন, র‍্যাঙ্ক, তারিখ আর কারণ নিয়ে সেটি <a href="#/history">হিস্টরি</a>তে জমা থাকে, আর কাউন্টার নতুন করে শূন্য থেকে শুরু হয়।
+            </p>
+          </div>
+        </section>
+
+        <section class="setting-card" aria-labelledby="help-data-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="help-data-title">ডেটা কোথায় থাকে</h2>
+            <p class="setting-card__text">
+              সব হিসাব শুধু এই ডিভাইসের ব্রাউজারে জমা থাকে, কোনো সার্ভারে যায় না। ব্রাউজার ডেটা মুছলে বা অ্যাপ আনইনস্টল করলে হিসাবও মুছে যায়।
+            </p>
+          </div>
+        </section>
       </section>
     </main>
   </div>
