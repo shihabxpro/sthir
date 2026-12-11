@@ -525,13 +525,13 @@ html[data-privacy="on"] .main {
   height: 100%;
 }
 
-.dial__dotted {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.8;
-  stroke-dasharray: 0.6 7.4;
-  stroke-linecap: round;
-  opacity: 0.42;
+.dial__sec {
+  fill: rgba(47, 111, 98, 0.16);
+  transition: fill 0.18s linear;
+}
+
+.dial__sec.is-on {
+  fill: var(--accent);
 }
 
 .dial__track {
@@ -548,22 +548,6 @@ html[data-privacy="on"] .main {
   transform: rotate(-90deg);
   transform-origin: 140px 140px;
   transition: stroke-dashoffset 0.5s linear;
-}
-
-.dial__progress--seconds {
-  stroke: rgba(47, 111, 98, 0.4);
-  stroke-width: 2;
-  transition: stroke-dashoffset 0.4s linear;
-}
-
-.dial__track--seconds {
-  stroke-width: 2;
-}
-
-/* Origin marker where both rings start their turn */
-.dial__startdot {
-  fill: var(--accent);
-  opacity: 0.55;
 }
 
 .dial__face {
@@ -2098,71 +2082,10 @@ body[data-sos] .main {
   border-top: 1px solid var(--line-soft);
 }
 
-.sos-list--compact {
-  width: fit-content;
-  max-width: 100%;
-  margin: 8px auto 0;
-  text-align: left;
-}
-
-.sos-list--compact li {
-  padding: 3px 0;
-  font-size: 0.86rem;
-}
-
-.sos-list--compact li + li {
-  border-top: 0;
-}
-
-.sos-list--compact li::before {
-  content: "";
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  margin-right: 7px;
-  border-radius: 50%;
-  background: var(--accent-line);
-  vertical-align: 2px;
-}
-
-/* 60-second ring of 60 dots */
-.tmr {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(52vw, 240px);
-  margin-top: 10px;
-  aspect-ratio: 1;
-}
-
-.tmr__ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.tmr__dot {
-  fill: rgba(31, 43, 40, 0.12);
-  transition: fill 0.25s ease;
-}
-
-.tmr__dot.is-on {
-  fill: var(--accent);
-}
-
-.tmr__face {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-
 .sos-timer {
-  margin: 0;
+  margin: 20px 0 0;
   color: var(--ink);
-  font-size: clamp(1.55rem, 6.5vw, 2rem);
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2170,12 +2093,6 @@ body[data-sos] .main {
 
 .sos-timer.is-done {
   color: var(--accent-ink);
-}
-
-.tmr__note {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.78rem;
 }
 
 /* Step 3 — dua */
@@ -2450,7 +2367,7 @@ body[data-sos] .main {
 
   .sos__dot,
   .ground__bar span,
-  .tmr__dot {
+  .dial__sec {
     transition: none;
   }
 }

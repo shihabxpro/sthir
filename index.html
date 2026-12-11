@@ -178,12 +178,9 @@
             aria-label="শুরু থেকে ০ দিন ০ ঘণ্টা ০ মিনিট ০ সেকেন্ড"
           >
             <svg class="dial__rings" viewBox="0 0 280 280" aria-hidden="true" focusable="false">
-              <circle class="dial__dotted" cx="140" cy="140" r="132" />
-              <circle class="dial__track dial__track--seconds" cx="140" cy="140" r="120" />
+              <g data-second-dots></g>
               <circle class="dial__track" cx="140" cy="140" r="108" />
-              <circle class="dial__progress dial__progress--seconds" cx="140" cy="140" r="120" data-progress-seconds />
               <circle class="dial__progress" cx="140" cy="140" r="108" data-progress-rank />
-              <circle class="dial__startdot" cx="140" cy="20" r="2.6" />
             </svg>
 
             <div class="dial__face" aria-hidden="true">
@@ -769,20 +766,15 @@
               <h2 class="sos-step__title" id="sos-step-2-title" tabindex="-1">শরীর</h2>
               <p class="sos-step__text">শরীর নাড়ালে মনের গতি কমে। একটা একটা করে করুন।</p>
 
-              <ul class="sos-list sos-list--compact">
+              <ul class="sos-list">
                 <li>উঠে দাঁড়ান</li>
                 <li>ঘরে ২০ কদম হাঁটুন</li>
                 <li>এক গ্লাস পানি পান করুন</li>
                 <li>ঠান্ডা পানি দিয়ে মুখ ধুয়ে নিন</li>
               </ul>
 
-              <div class="tmr">
-                <svg class="tmr__ring" viewBox="0 0 200 200" aria-hidden="true" data-timer-dots></svg>
-                <div class="tmr__face">
-                  <p class="sos-timer" data-sos-timer>০১:০০</p>
-                  <p class="tmr__note" data-sos-timer-note>বাকি সময়</p>
-                </div>
-              </div>
+              <p class="sos-timer" data-sos-timer>০১:০০</p>
+              <p class="sos-step__meta" data-sos-timer-note>বাকি সময়</p>
             </section>
 
             <section class="sos-step" data-sos-step="3" hidden aria-labelledby="sos-step-3-title">
@@ -953,6 +945,6 @@
     </button>
   </div>
 
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
