@@ -1,5 +1,5 @@
 /* ==========================================================================
-   স্থির — navigation shell, live journey and history
+   সবর — navigation shell, live journey and history
    - hash routes keep aria-current="page" in sync
    - the eye-off button toggles a private (blurred) screen
    - home dial, rank page and history all read the same startedAt timestamp

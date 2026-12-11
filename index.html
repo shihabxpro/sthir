@@ -4,15 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#f3f0e8" />
-  <meta name="description" content="স্থির — নিজের পরিষ্কার দিনের হিসাব রাখার ছোট, শান্ত অ্যাপ। লাইভ কাউন্টার, র্যাঙ্ক আর হিস্টরি, সব ডেটা শুধু আপনার ফোনে।" />
-  <title>স্থির — পরিষ্কার দিনের হিসাব</title>
+  <meta name="description" content="সবর — নিজের পরিষ্কার দিনের হিসাব রাখার ছোট, শান্ত অ্যাপ। লাইভ কাউন্টার, র্যাঙ্ক আর হিস্টরি, সব ডেটা শুধু আপনার ফোনে।" />
+  <title>সবর — পরিষ্কার দিনের হিসাব</title>
 
   <link rel="manifest" href="manifest.webmanifest" />
-  <meta name="application-name" content="স্থির" />
+  <meta name="application-name" content="সবর" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="স্থির" />
+  <meta name="apple-mobile-web-app-title" content="সবর" />
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
@@ -25,14 +25,14 @@
   <!-- Top bar: mobile only, sticky, translucent -->
   <header class="topbar">
     <div class="topbar__inner">
-      <a class="brand" href="#/home" aria-label="স্থির — হোমে ফিরুন">
+      <a class="brand" href="#/home" aria-label="সবর — হোমে ফিরুন">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
             <circle cx="12" cy="12" r="7.4" />
             <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <span class="brand__name">স্থির</span>
+        <span class="brand__name">সবর</span>
       </a>
 
       <div class="topbar__actions">
@@ -72,14 +72,14 @@
   <div class="layout">
     <!-- Sidebar: desktop only, same five items -->
     <aside class="sidebar">
-      <a class="brand sidebar__brand" href="#/home" aria-label="স্থির — হোমে ফিরুন">
+      <a class="brand sidebar__brand" href="#/home" aria-label="সবর — হোমে ফিরুন">
         <span class="brand__mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
             <circle cx="12" cy="12" r="7.4" />
             <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
           </svg>
         </span>
-        <span class="brand__name">স্থির</span>
+        <span class="brand__name">সবর</span>
       </a>
 
       <nav class="sidebar__nav" aria-label="প্রধান নেভিগেশন">
@@ -156,8 +156,8 @@
     <main id="main" class="main" tabindex="-1">
       <section class="page page--home" data-page="home" aria-labelledby="home-title">
         <header class="page__head page__head--home">
-          <h1 id="home-title">আজকের স্থিরতা</h1>
-          <p class="page__sub">শুরু থেকে সময় গুনছে — অ্যাপ বন্ধ করলেও থামবে না।</p>
+          <h1 id="home-title">আপনার স্ট্রিক</h1>
+          <p class="page__sub">শুরু থেকে চলছে — অ্যাপ বন্ধ করলেও থামবে না।</p>
         </header>
 
         <div class="home-card">
@@ -178,8 +178,8 @@
             </svg>
 
             <div class="dial__face" aria-hidden="true">
-              <p class="dial__label">আজকের দিন</p>
-              <p class="dial__days" data-days>০</p>
+              <p class="dial__label">চলমান স্ট্রিক</p>
+              <p class="dial__days"><span data-days>০</span><span class="dial__unit">দিন</span></p>
               <p class="dial__rank">
                 <span class="dial__rankdot"></span>
                 <span data-rank-name>নবীন</span>
@@ -608,14 +608,7 @@
 
       <section class="page page--history" data-page="history" hidden aria-labelledby="history-title">
         <header class="page__head">
-          <div class="page__title">
-            <svg class="page__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-              <path d="M3 3v5h5" />
-              <path d="M12 7v5l4 2" />
-            </svg>
-            <h1 id="history-title">হিস্টরি</h1>
-          </div>
+          <h1 id="history-title">হিস্টরি</h1>
           <p class="page__sub">আপনার প্রতিটি স্ট্রিকের হিসাব ও অগ্রগতি।</p>
         </header>
 
@@ -685,7 +678,7 @@
           </div>
         </section>
 
-        <p class="gentle-note">স্থির · সংস্করণ ১.০ · সব ডেটা আপনার ফোনে</p>
+        <p class="gentle-note">সবর · সংস্করণ ১.০ · সব ডেটা আপনার ফোনে</p>
       </section>
     </main>
   </div>

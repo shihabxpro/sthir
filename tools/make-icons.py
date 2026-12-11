@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the স্থির app icons (PNG) from one vector-ish drawing.
+"""Generate the সবর app icons (PNG) from one vector-ish drawing.
 
 Usage: python3 tools/make-icons.py
 Writes into icons/: icon-192.png, icon-512.png, icon-maskable-512.png,

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   স্থির — service worker
+   সবর — service worker
    - the app shell is precached, so the app opens offline
    - every file is served from cache and refreshed in the background
    - navigations try the network first, then fall back to the cached shell
@@ -8,7 +8,7 @@
 
 "use strict";
 
-var CACHE_VERSION = "v7";
+var CACHE_VERSION = "v8";
 var SHELL_CACHE = "sthir-shell-" + CACHE_VERSION;
 
 var SHELL = [
