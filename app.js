@@ -117,20 +117,7 @@
     return text;
   }
 
-  function formatRunRange(run) {
-    var start = new Date(run.startedAt);
-    var end = new Date(run.endedAt);
-    var nowYear = new Date().getFullYear();
-    var withYear =
-      start.getFullYear() !== nowYear || end.getFullYear() !== nowYear;
 
-    return (
-      "শুরু " +
-      formatDate(run.startedAt, withYear) +
-      " · রিসেট " +
-      formatDate(run.endedAt, withYear)
-    );
-  }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
@@ -293,11 +280,12 @@
     }
   );
 
-  var milestonesEl = document.querySelector("[data-milestones]");
-  var journeySinceEl = document.querySelector("[data-journey-since]");
-  var runsEl = document.querySelector("[data-runs]");
-  var runsCountEl = document.querySelector("[data-runs-count]");
+  var streaksEl = document.querySelector("[data-streaks]");
+  var historyFilterEl = document.querySelector("[data-history-filter]");
+  var totalResetsEl = document.querySelector("[data-total-resets]");
+  var longestStreakEl = document.querySelector("[data-longest-streak]");
   var historyEmptyEl = document.querySelector("[data-history-empty]");
+  var historyEmptyTextEl = document.querySelector("[data-history-empty-text]");
 
   var secondsLength = secondsRing
     ? 2 * Math.PI * secondsRing.r.baseVal.value
@@ -580,146 +568,164 @@
 
   /* ---------- History render --------------------------------------------- */
 
-  function milestoneMarkup(rank, index, meta, state) {
-    var stateIcon = state === "done" ? CHECK_ICON : LOCK_ICON;
-    var srText = state === "done" ? "আনলক" : "লক";
+  var HISTORY_FILTERS = { all: true, active: true, reset: true };
+  var historyFilter = "all";
+  var historyDays = 0;
 
-    return (
-      '<li class="step step--' +
-      state +
-      '">' +
-      '<span class="step__icon" aria-hidden="true">' +
-      iconMarkup(index) +
-      "</span>" +
-      '<span class="step__body">' +
-      '<span class="step__name">' +
-      rank.name +
-      "</span>" +
-      '<span class="step__en">' +
-      rank.en +
-      "</span>" +
-      "</span>" +
-      '<span class="step__meta">' +
-      '<span class="sr-only">' +
-      srText +
-      "</span>" +
-      stateIcon +
-      meta +
-      "</span>" +
-      "</li>"
-    );
+  function runDays(run) {
+    return typeof run.days === "number" && isFinite(run.days)
+      ? Math.max(0, Math.floor(run.days))
+      : Math.max(0, Math.floor((run.endedAt - run.startedAt) / DAY_MS));
   }
 
-  function runMarkup(run) {
-    var days =
-      typeof run.days === "number" && isFinite(run.days)
-        ? run.days
-        : Math.max(
-            0,
-            Math.floor((run.endedAt - run.startedAt) / DAY_MS)
-          );
-    var index = rankIndexForDays(days);
-    var rankName = run.rank || RANKS[index].name;
-    var daysText =
-      days < 1 ? "১ দিনের কম" : toBengali(days) + " দিন";
-    var reason = RESET_REASONS[run.reason] || "";
-    var note = run.note.trim();
-    var achievements = [];
+  function historySessions(currentDays) {
+    var total = runs.length;
+    var sessions = [
+      {
+        number: total + 1,
+        days: currentDays,
+        startedAt: startedAt,
+        endedAt: null,
+        active: true,
+        reason: ""
+      }
+    ];
 
-    for (var i = 0; i <= index; i += 1) {
-      achievements.push(RANKS[i].name);
+    runs.forEach(function (run, index) {
+      sessions.push({
+        number: total - index,
+        days: runDays(run),
+        startedAt: run.startedAt,
+        endedAt: run.endedAt,
+        active: false,
+        reason: (run.note || "").trim() || RESET_REASONS[run.reason] || ""
+      });
+    });
+
+    return sessions;
+  }
+
+  function durationText(days, active) {
+    if (days < 1) return active ? "আজ শুরু" : "১ দিনের কম";
+
+    return toBengali(days) + " দিন";
+  }
+
+  function streakDates(session) {
+    var thisYear = new Date().getFullYear();
+    var startYear = new Date(session.startedAt).getFullYear();
+    var endYear = session.endedAt
+      ? new Date(session.endedAt).getFullYear()
+      : startYear;
+    var withYear = startYear !== thisYear || endYear !== thisYear;
+
+    if (session.active) {
+      return "শুরু " + formatDate(session.startedAt, withYear);
     }
 
     return (
-      '<li class="run">' +
-      '<span class="run__icon" aria-hidden="true">' +
-      iconMarkup(index) +
+      "শুরু " +
+      formatDate(session.startedAt, withYear) +
+      " · শেষ " +
+      formatDate(session.endedAt, withYear)
+    );
+  }
+
+  function streakMarkup(session) {
+    return (
+      '<li class="streak' +
+      (session.active ? " streak--active" : "") +
+      '">' +
+      '<div class="streak__head">' +
+      '<span class="streak__no">স্ট্রিক ' +
+      toBengali(session.number) +
       "</span>" +
-      '<div class="run__body">' +
-      '<div class="run__top">' +
-      '<span class="run__days">' +
-      daysText +
-      "</span>" +
-      '<span class="run__rank">' +
-      rankName +
+      '<span class="streak__tag">' +
+      (session.active ? "সক্রিয়" : "রিসেট") +
       "</span>" +
       "</div>" +
-      '<p class="run__dates">' +
-      formatRunRange(run) +
+      '<p class="streak__days">' +
+      durationText(session.days, session.active) +
       "</p>" +
-      '<p class="run__ranks"><span class="run__ranks-label">অর্জন</span> ' +
-      achievements.join(" · ") +
+      '<p class="streak__meta">' +
+      streakDates(session) +
       "</p>" +
-      (reason
-        ? '<p class="run__reason">কারণ — ' +
-          escapeHtml(reason) +
+      (session.reason
+        ? '<p class="streak__reason">কারণ — ' +
+          escapeHtml(session.reason) +
           "</p>"
         : "") +
-      (note
-        ? '<p class="run__note">' + escapeHtml(note) + "</p>"
-        : "") +
-      "</div>" +
       "</li>"
     );
-  }
-
-  function renderRuns() {
-    if (!runsEl) return;
-
-    if (!runs.length) {
-      runsEl.hidden = true;
-
-      if (runsCountEl) runsCountEl.hidden = true;
-      if (historyEmptyEl) historyEmptyEl.hidden = false;
-
-      return;
-    }
-
-    runsEl.hidden = false;
-
-    if (historyEmptyEl) historyEmptyEl.hidden = true;
-
-    if (runsCountEl) {
-      runsCountEl.hidden = false;
-      runsCountEl.textContent = toBengali(runs.length) + "টি";
-    }
-
-    runsEl.innerHTML = runs.map(runMarkup).join("");
   }
 
   function renderHistory(days) {
-    if (!milestonesEl) return;
+    if (!streaksEl) return;
 
-    var index = rankIndexForDays(days);
+    historyDays = days;
+
+    var sessions = historySessions(days);
+    var longest = 0;
     var html = "";
 
-    for (var i = index; i >= 0; i -= 1) {
-      html += milestoneMarkup(
-        RANKS[i],
-        i,
-        formatDate(startedAt + RANKS[i].days * DAY_MS, false),
-        "done"
+    sessions.forEach(function (session) {
+      if (session.days > longest) longest = session.days;
+
+      var visible =
+        historyFilter === "all" ||
+        (historyFilter === "active" && session.active) ||
+        (historyFilter === "reset" && !session.active);
+
+      if (visible) html += streakMarkup(session);
+    });
+
+    if (totalResetsEl) {
+      totalResetsEl.textContent = toBengali(runs.length);
+    }
+
+    if (longestStreakEl) {
+      longestStreakEl.textContent = toBengali(longest) + " দিন";
+    }
+
+    streaksEl.innerHTML = html;
+    streaksEl.hidden = !html;
+
+    if (historyEmptyTextEl) {
+      historyEmptyTextEl.textContent =
+        historyFilter === "reset"
+          ? "এখনো কোনো রিসেট হয়নি"
+          : "এখনো কোনো হিস্টরি নেই";
+    }
+
+    if (historyEmptyEl) historyEmptyEl.hidden = !!html;
+  }
+
+  if (historyFilterEl) {
+    historyFilterEl.addEventListener("click", function (event) {
+      var target = event.target;
+      var button =
+        target && target.closest ? target.closest("[data-filter]") : null;
+
+      if (!button) return;
+
+      var value = button.getAttribute("data-filter");
+
+      if (!HISTORY_FILTERS[value]) return;
+
+      historyFilter = value;
+
+      Array.prototype.forEach.call(
+        historyFilterEl.querySelectorAll("[data-filter]"),
+        function (element) {
+          element.setAttribute(
+            "aria-pressed",
+            element === button ? "true" : "false"
+          );
+        }
       );
-    }
 
-    var next = RANKS[index + 1];
-
-    if (next) {
-      html += milestoneMarkup(
-        next,
-        index + 1,
-        "আর " + toBengali(next.days - days) + " দিন",
-        "locked"
-      );
-    }
-
-    milestonesEl.innerHTML = html;
-
-    if (journeySinceEl) {
-      journeySinceEl.textContent = "শুরু " + formatDate(startedAt, false);
-    }
-
-    renderRuns();
+      renderHistory(historyDays);
+    });
   }
 
   /* ---------- Reset ------------------------------------------------------- */
@@ -1109,7 +1115,7 @@
   /* ---------- Tap ripple --------------------------------------------------- */
 
   var RIPPLE_SELECTOR =
-    ".btn, .iconbtn, .pillbtn, .brand, .navitem, .resetbtn, .toast__close, .chip";
+    ".btn, .iconbtn, .pillbtn, .brand, .navitem, .resetbtn, .toast__close, .chip, .filterbtn";
   var rippleReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   );

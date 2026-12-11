@@ -609,32 +609,36 @@
       <section class="page page--history" data-page="history" hidden aria-labelledby="history-title">
         <header class="page__head">
           <h1 id="history-title">হিস্টরি</h1>
-          <p class="page__sub">প্রতিটি নতুন শুরু আর প্রতিটি ধাপ এখানে জমা থাকে।</p>
+          <p class="page__sub">প্রতিটি স্ট্রিক — চলমান আর শেষ হওয়া — এখানে জমা থাকে।</p>
         </header>
 
-        <section class="ladder history-journey" aria-labelledby="journey-title">
-          <div class="ladder__head">
-            <h2 class="ladder__title" id="journey-title">এই যাত্রা</h2>
-            <span class="ladder__count" data-journey-since>শুরু —</span>
+        <div class="history-summary">
+          <div class="hstat">
+            <span class="hstat__value" data-total-resets>০</span>
+            <span class="hstat__label">মোট রিসেট</span>
           </div>
-          <ol class="steps" data-milestones></ol>
-        </section>
+          <div class="hstat">
+            <span class="hstat__value" data-longest-streak>০ দিন</span>
+            <span class="hstat__label">দীর্ঘতম স্ট্রিক</span>
+          </div>
+        </div>
 
-        <section class="past" aria-labelledby="past-title">
-          <div class="past__head">
-            <h2 class="section-title" id="past-title">আগের যাত্রা</h2>
-            <span class="past__count" data-runs-count hidden></span>
-          </div>
-          <ul class="runs" data-runs hidden></ul>
-          <div class="history-empty" data-history-empty>
-            <svg class="history-empty__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-              <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9z" />
-              <path d="M4 7.5 12 12l8-4.5" />
-              <path d="M12 12v9" />
-            </svg>
-            <p>এখনও আগের কোনো যাত্রা নেই। রিসেট করলে চলমান যাত্রাটি এখানে জমা হবে — কিছু মুছে যাবে না।</p>
-          </div>
-        </section>
+        <div class="history-filter" role="group" aria-label="হিস্টরি ফিল্টার" data-history-filter>
+          <button class="filterbtn" type="button" data-filter="all" aria-pressed="true">সব</button>
+          <button class="filterbtn" type="button" data-filter="active" aria-pressed="false">সক্রিয়</button>
+          <button class="filterbtn" type="button" data-filter="reset" aria-pressed="false">রিসেট</button>
+        </div>
+
+        <ul class="streaks" data-streaks></ul>
+
+        <div class="history-empty" data-history-empty hidden>
+          <svg class="history-empty__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9z" />
+            <path d="M4 7.5 12 12l8-4.5" />
+            <path d="M12 12v9" />
+          </svg>
+          <p data-history-empty-text>এখনো কোনো হিস্টরি নেই</p>
+        </div>
 
         <p class="gentle-note">পুরো হিস্টরি শুধু এই ডিভাইসেই জমা থাকে।</p>
       </section>
@@ -734,14 +738,14 @@
     aria-describedby="reset-dialog-text"
   >
     <form method="dialog" class="confirm__body" tabindex="-1">
-      <h2 class="confirm__title" id="reset-dialog-title">যাত্রা আবার শুরু করবেন?</h2>
+      <h2 class="confirm__title" id="reset-dialog-title">কাউন্ট রিসেট করবেন?</h2>
       <p class="confirm__text" id="reset-dialog-text">
-        এখনই কিছু মুছে যাবে না। চলমান যাত্রাটি হিস্টরিতে জমা থাকবে, আর আজ থেকেই নতুন করে শুরু হবে।
+        আপনার বর্তমান স্ট্রিক শূন্যে নেমে যাবে। এই পরিবর্তন আর ফিরিয়ে নেওয়া যাবে না।
       </p>
 
       <div class="field">
         <label class="field__label" for="reset-note">
-          ব্যক্তিগত নোট
+          স্ট্রিক ভাঙার কারণ
           <span class="field__hint">ঐচ্ছিক</span>
         </label>
         <textarea
@@ -750,7 +754,7 @@
           name="note"
           rows="3"
           maxlength="300"
-          placeholder="আপনার মনে যা আছে বা যা শিখলেন, লিখে রাখুন..."
+          placeholder="স্ট্রিক ভাঙার কারণ লিখুন..."
         ></textarea>
         <div class="chips" role="group" aria-label="দ্রুত শব্দ যোগ করুন">
           <span class="chips__label">দ্রুত যোগ</span>

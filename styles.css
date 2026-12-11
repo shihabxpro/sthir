@@ -1486,34 +1486,69 @@ html[data-dialog-open="true"] body {
   margin-inline: auto;
 }
 
-/* The milestone card reuses the ladder look */
-.history-journey {
-  margin-top: 0;
+/* Summary */
+.history-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
 }
 
-/* Past runs */
-.past {
-  margin-top: 26px;
+.hstat {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
 }
 
-.past__head {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 12px;
+.hstat__value {
+  color: var(--ink);
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
-.past__head .section-title {
-  margin: 0;
-}
-
-.past__count {
-  margin-left: auto;
+.hstat__label {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
-.runs {
+/* Filter */
+.history-filter {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.filterbtn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.filterbtn:hover {
+  border-color: var(--accent-line);
+}
+
+.filterbtn[aria-pressed="true"] {
+  border-color: var(--accent-line);
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+
+/* Streak cards */
+.streaks {
   display: grid;
   gap: 10px;
   margin: 0;
@@ -1521,95 +1556,63 @@ html[data-dialog-open="true"] body {
   list-style: none;
 }
 
-.run {
-  display: flex;
-  gap: 12px;
-  padding: 14px;
+.streak {
+  padding: 14px 16px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--surface);
 }
 
-.run__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: var(--accent-wash);
-  color: var(--accent-ink);
+.streak--active {
+  border-color: var(--accent-line);
 }
 
-.run__icon svg {
-  width: 19px;
-  height: 19px;
-}
-
-.run__body {
-  display: grid;
-  gap: 3px;
-  flex: 1;
-  min-width: 0;
-}
-
-.run__top {
+.streak__head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.run__days {
-  font-size: 0.98rem;
-  font-weight: 600;
+.streak__no {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 500;
 }
 
-.run__rank {
+.streak__tag {
   margin-left: auto;
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--accent-wash);
-  color: var(--accent-ink);
-  font-size: 0.78rem;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.74rem;
   white-space: nowrap;
 }
 
-.run__dates {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 6px;
-  margin: 0;
+.streak--active .streak__tag {
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+}
+
+.streak__days {
+  margin: 6px 0 0;
+  font-size: 1.16rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.streak__meta {
+  margin: 4px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.run__ranks {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.5;
-}
-
-.run__ranks-label {
-  margin-right: 5px;
-  color: var(--accent-ink);
-  font-weight: 500;
-}
-
-.run__reason {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.run__note {
+/* Secondary: never louder than the duration. */
+.streak__reason {
   margin: 6px 0 0;
-  padding: 7px 10px;
-  border-left: 2px solid var(--accent-line);
-  border-radius: 0 8px 8px 0;
-  background: rgba(47, 111, 98, 0.05);
-  color: var(--ink);
-  font-size: 0.84rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
@@ -1743,7 +1746,8 @@ html[data-dialog-open="true"] body {
 .navitem,
 .resetbtn,
 .toast__close,
-.chip {
+.chip,
+.filterbtn {
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }
