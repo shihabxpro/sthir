@@ -1693,27 +1693,89 @@ html[data-dialog-open="true"] body {
    ========================================================================== */
 
 .page--settings,
-.page--help {
+.page--sos {
   max-width: 720px;
   margin-inline: auto;
 }
 
-.backlink {
-  display: inline-block;
-  margin-bottom: 8px;
-  color: var(--accent-ink);
-  font-size: 0.85rem;
-  text-decoration: none;
+.sos-placeholder {
+  margin: 0;
+  padding: 20px 18px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  text-align: center;
 }
 
-.backlink:hover {
-  text-decoration: underline;
-}
-
-.setting-card__text a {
+.setting-card__text a,
+.guide__item a {
   color: var(--accent-ink);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Guide: native accordion, no extra script */
+.guide .section-title {
+  margin-top: 26px;
+}
+
+.guide__item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.guide__item + .guide__item {
+  margin-top: 8px;
+}
+
+.guide__item summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+
+.guide__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide__item summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.18s ease;
+}
+
+.guide__item[open] summary::after {
+  transform: rotate(-135deg);
+}
+
+.guide__item summary:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: -2px;
+}
+
+.guide__item p {
+  margin: 0;
+  padding: 0 15px 14px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.6;
 }
 
 .setting-card {

@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var ROUTES = ["#/home", "#/rank", "#/history", "#/settings", "#/help"];
+  var ROUTES = ["#/home", "#/rank", "#/history", "#/settings", "#/sos"];
   var navLinks = Array.prototype.slice.call(
     document.querySelectorAll("[data-nav-route]")
   );
