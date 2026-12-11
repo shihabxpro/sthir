@@ -634,7 +634,7 @@
   function streakMarkup(session) {
     return (
       '<li class="streak' +
-      (session.active ? " streak--active" : "") +
+      (session.active ? " streak--active" : " streak--reset") +
       '">' +
       '<div class="streak__head">' +
       '<span class="streak__no">স্ট্রিক ' +

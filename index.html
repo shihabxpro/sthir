@@ -608,8 +608,15 @@
 
       <section class="page page--history" data-page="history" hidden aria-labelledby="history-title">
         <header class="page__head">
-          <h1 id="history-title">হিস্টরি</h1>
-          <p class="page__sub">প্রতিটি স্ট্রিক — চলমান আর শেষ হওয়া — এখানে জমা থাকে।</p>
+          <div class="page__title">
+            <svg class="page__icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l4 2" />
+            </svg>
+            <h1 id="history-title">হিস্টরি</h1>
+          </div>
+          <p class="page__sub">আপনার প্রতিটি স্ট্রিকের হিসাব ও অগ্রগতি।</p>
         </header>
 
         <div class="history-summary">
@@ -639,8 +646,6 @@
           </svg>
           <p data-history-empty-text>এখনো কোনো হিস্টরি নেই</p>
         </div>
-
-        <p class="gentle-note">পুরো হিস্টরি শুধু এই ডিভাইসেই জমা থাকে।</p>
       </section>
 
       <section class="page page--settings" data-page="settings" hidden aria-labelledby="settings-title">

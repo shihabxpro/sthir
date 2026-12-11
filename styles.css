@@ -1074,6 +1074,20 @@ html[data-dialog-open="true"] body {
   margin-bottom: 20px;
 }
 
+.page__title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.page__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+  opacity: 0.9;
+}
+
 .page__head h1 {
   margin: 0;
   font-size: clamp(1.55rem, 5vw, 1.95rem);
@@ -1564,7 +1578,7 @@ html[data-dialog-open="true"] body {
 }
 
 .streak--active {
-  border-color: var(--accent-line);
+  border-color: rgba(22, 163, 74, 0.34);
 }
 
 .streak__head {
@@ -1580,18 +1594,32 @@ html[data-dialog-open="true"] body {
 }
 
 .streak__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   margin-left: auto;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--bg);
   color: var(--muted);
   font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1;
   white-space: nowrap;
 }
 
+.streak__tag::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 .streak--active .streak__tag {
-  background: var(--accent-wash);
-  color: var(--accent-ink);
+  color: #16a34a;
+}
+
+.streak--reset .streak__tag {
+  color: #dc2626;
 }
 
 .streak__days {
