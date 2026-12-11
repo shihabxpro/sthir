@@ -733,50 +733,17 @@
     aria-labelledby="reset-dialog-title"
     aria-describedby="reset-dialog-text"
   >
-    <form method="dialog" class="confirm__body">
+    <form method="dialog" class="confirm__body" tabindex="-1">
       <h2 class="confirm__title" id="reset-dialog-title">যাত্রা আবার শুরু করবেন?</h2>
       <p class="confirm__text" id="reset-dialog-text">
         এখনই কিছু মুছে যাবে না। চলমান যাত্রাটি হিস্টরিতে জমা থাকবে, আর আজ থেকেই নতুন করে শুরু হবে।
       </p>
 
-      <fieldset class="field field--reasons">
-        <legend class="field__label">
-          রিসেটের কারণ
-          <span class="field__hint">ঐচ্ছিক</span>
-        </legend>
-        <div class="reasons">
-          <label class="reason">
-            <input type="radio" name="reason" value="porn" />
-            <span>পর্নোগ্রাফিক কনটেন্ট দেখেছি</span>
-          </label>
-          <label class="reason">
-            <input type="radio" name="reason" value="facebook" />
-            <span>ফেসবুক / ইনস্টাগ্রামে অনুপযুক্ত কনটেন্ট দেখেছি</span>
-          </label>
-          <label class="reason">
-            <input type="radio" name="reason" value="social" />
-            <span>অন্যান্য সোশ্যাল মিডিয়ায় অনুপযুক্ত কনটেন্ট দেখেছি</span>
-          </label>
-          <label class="reason">
-            <input type="radio" name="reason" value="web" />
-            <span>অন্য ওয়েবসাইট বা অ্যাপে অনুপযুক্ত কনটেন্ট দেখেছি</span>
-          </label>
-          <label class="reason">
-            <input type="radio" name="reason" value="multiple" />
-            <span>একাধিক সূত্রে অনুপযুক্ত কনটেন্ট দেখেছি</span>
-          </label>
-          <label class="reason">
-            <input type="radio" name="reason" value="other" />
-            <span>অন্য কিছু</span>
-          </label>
-        </div>
-      </fieldset>
-
-      <label class="field" for="reset-note">
-        <span class="field__label">
+      <div class="field">
+        <label class="field__label" for="reset-note">
           ব্যক্তিগত নোট
           <span class="field__hint">ঐচ্ছিক</span>
-        </span>
+        </label>
         <textarea
           class="field__input field__input--area"
           id="reset-note"
@@ -785,7 +752,15 @@
           maxlength="300"
           placeholder="আপনার মনে যা আছে বা যা শিখলেন, লিখে রাখুন..."
         ></textarea>
-      </label>
+        <div class="chips" role="group" aria-label="দ্রুত শব্দ যোগ করুন">
+          <span class="chips__label">দ্রুত যোগ</span>
+          <button class="chip" type="button" data-note-chip="পর্ন">পর্ন</button>
+          <button class="chip" type="button" data-note-chip="ফেসবুক">ফেসবুক</button>
+          <button class="chip" type="button" data-note-chip="ইনস্টাগ্রাম">ইনস্টাগ্রাম</button>
+          <button class="chip" type="button" data-note-chip="সোশ্যাল">সোশ্যাল</button>
+          <button class="chip" type="button" data-note-chip="ওয়েব">ওয়েব</button>
+        </div>
+      </div>
 
       <div class="confirm__actions">
         <button class="btn btn--ghost" type="submit" value="cancel">বাতিল</button>

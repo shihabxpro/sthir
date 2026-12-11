@@ -828,49 +828,41 @@ html[data-dialog-open="true"] body {
   outline-offset: 1px;
 }
 
-/* Reset reason (optional radios) */
-.field--reasons {
-  margin-top: 16px;
-  padding: 0;
-  border: 0;
-}
-
-.field--reasons .field__label {
-  margin-bottom: 8px;
-  padding: 0;
-}
-
-.reasons {
-  display: grid;
-  gap: 6px;
-}
-
-.reason {
+/* Keyword chips: tap to drop the word into the note. */
+.chips {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  padding: 9px 11px;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.chips__label {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.chip {
+  min-height: 30px;
+  padding: 0 11px;
   border: 1px solid var(--line-soft);
-  border-radius: 11px;
+  border-radius: 999px;
   background: var(--bg);
-  font-size: 0.86rem;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.78rem;
+  line-height: 1;
   cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.reason input {
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  flex: none;
-  accent-color: var(--accent);
-}
-
-.reason:has(input:checked) {
+.chip:hover {
   border-color: var(--accent-line);
   background: var(--accent-wash);
 }
 
-.reason:has(input:focus-visible) {
+.chip:focus-visible {
   outline: 2px solid var(--accent-line);
   outline-offset: 1px;
 }
@@ -1751,7 +1743,7 @@ html[data-dialog-open="true"] body {
 .navitem,
 .resetbtn,
 .toast__close,
-.reason {
+.chip {
   position: relative;
   -webkit-tap-highlight-color: transparent;
 }

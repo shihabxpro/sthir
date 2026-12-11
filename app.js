@@ -259,9 +259,6 @@
   var resetButton = document.querySelector("[data-timer-reset]");
   var resetDialog = document.getElementById("reset-dialog");
   var resetNote = document.getElementById("reset-note");
-  var resetReasonEls = Array.prototype.slice.call(
-    document.querySelectorAll('[name="reason"]')
-  );
   var toastEl = document.querySelector("[data-toast]");
   var toastCloseEl = document.querySelector("[data-toast-close]");
   var toastTimer = null;
@@ -757,10 +754,6 @@
 
       if (resetNote) resetNote.value = "";
 
-      resetReasonEls.forEach(function (element) {
-        element.checked = false;
-      });
-
       if (typeof resetDialog.showModal === "function") {
         resetDialog.showModal();
       } else {
@@ -772,7 +765,9 @@
       lockPageScroll();
       syncDialogViewport(true);
 
-      if (resetReasonEls.length) resetReasonEls[0].focus();
+      /* Focus the sheet, not the note: opening the keyboard before the user
+         taps the field is what made this modal jump on small screens. */
+      if (dialogBody) dialogBody.focus();
     });
 
     resetDialog.addEventListener("close", function () {
@@ -790,18 +785,12 @@
         var note = resetNote
           ? resetNote.value.trim().slice(0, 300)
           : "";
-        var reason = "";
-
-        resetReasonEls.forEach(function (element) {
-          if (element.checked) reason = element.value;
-        });
 
         runs.unshift({
           startedAt: startedAt,
           endedAt: endedAt,
           days: days,
           rank: rankName,
-          reason: reason,
           note: note
         });
         runs = runs.slice(0, MAX_RUNS);
@@ -888,14 +877,25 @@
       var bottomLimit = actionsRect
         ? actionsRect.top - 8
         : bodyRect.bottom - 10;
+      var space = bottomLimit - topLimit;
+      var target = fieldRect;
+      var group = field.closest ? field.closest(".field") : null;
       var delta = 0;
 
-      if (fieldRect.height > bottomLimit - topLimit) {
-        delta = fieldRect.top - topLimit;
-      } else if (fieldRect.bottom > bottomLimit) {
-        delta = fieldRect.bottom - bottomLimit;
-      } else if (fieldRect.top < topLimit) {
-        delta = fieldRect.top - topLimit;
+      /* Keep the whole note block (label, box, chips) above the action bar
+         when it fits — the chips are a typing aid, not hidden content. */
+      if (group) {
+        var groupRect = group.getBoundingClientRect();
+
+        if (groupRect.height <= space) target = groupRect;
+      }
+
+      if (target.height > space) {
+        delta = target.top - topLimit;
+      } else if (target.bottom > bottomLimit) {
+        delta = target.bottom - bottomLimit;
+      } else if (target.top < topLimit) {
+        delta = target.top - topLimit;
       }
 
       if (delta) dialogBody.scrollTop += Math.ceil(delta);
@@ -955,6 +955,44 @@
         window.scrollTo(0, lockedScrollY);
       }
     }
+
+    /* ---------- Note chips -------------------------------------------------- */
+
+    var noteChips = Array.prototype.slice.call(
+      document.querySelectorAll("[data-note-chip]")
+    );
+
+    noteChips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        if (!resetNote) return;
+
+        var word = chip.getAttribute("data-note-chip") || "";
+        var value = resetNote.value;
+        var start = resetNote.selectionStart;
+        var end = resetNote.selectionEnd;
+
+        if (typeof start !== "number" || typeof end !== "number") {
+          start = value.length;
+          end = value.length;
+        }
+
+        var before = value.slice(0, start);
+        var after = value.slice(end);
+        var glue = before && !/\s$/.test(before) ? " " : "";
+        var inserted = glue + word;
+        var next = (before + inserted + after).slice(0, 300);
+        var caret = Math.min(start + inserted.length, next.length);
+
+        resetNote.value = next;
+        resetNote.focus();
+
+        try {
+          resetNote.setSelectionRange(caret, caret);
+        } catch (error) {
+          /* Older engines without selection support just keep the caret. */
+        }
+      });
+    });
   }
 
   /* ---------- Clock loop -------------------------------------------------- */
@@ -1071,7 +1109,7 @@
   /* ---------- Tap ripple --------------------------------------------------- */
 
   var RIPPLE_SELECTOR =
-    ".btn, .iconbtn, .pillbtn, .brand, .navitem, .resetbtn, .toast__close, .reason";
+    ".btn, .iconbtn, .pillbtn, .brand, .navitem, .resetbtn, .toast__close, .chip";
   var rippleReducedMotion = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
   );
