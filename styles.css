@@ -62,6 +62,13 @@ a {
   display: none !important;
 }
 
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -161,8 +168,9 @@ button:focus-visible {
 }
 
 .brand__mark svg {
-  width: 20px;
-  height: 20px;
+  display: block;
+  width: 22px;
+  height: 22px;
 }
 
 .brand__name {
@@ -2062,6 +2070,7 @@ body[data-sos] .main {
 }
 
 .breathe__count {
+  min-height: 2rem;
   color: var(--accent-ink);
   font-size: 1.75rem;
   font-weight: 600;
@@ -2089,10 +2098,71 @@ body[data-sos] .main {
   border-top: 1px solid var(--line-soft);
 }
 
+.sos-list--compact {
+  width: fit-content;
+  max-width: 100%;
+  margin: 8px auto 0;
+  text-align: left;
+}
+
+.sos-list--compact li {
+  padding: 3px 0;
+  font-size: 0.86rem;
+}
+
+.sos-list--compact li + li {
+  border-top: 0;
+}
+
+.sos-list--compact li::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--accent-line);
+  vertical-align: 2px;
+}
+
+/* 60-second ring of 60 dots */
+.tmr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(52vw, 240px);
+  margin-top: 10px;
+  aspect-ratio: 1;
+}
+
+.tmr__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tmr__dot {
+  fill: rgba(31, 43, 40, 0.12);
+  transition: fill 0.25s ease;
+}
+
+.tmr__dot.is-on {
+  fill: var(--accent);
+}
+
+.tmr__face {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
 .sos-timer {
-  margin: 20px 0 0;
+  margin: 0;
   color: var(--ink);
-  font-size: 2rem;
+  font-size: clamp(1.55rem, 6.5vw, 2rem);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -2100,6 +2170,12 @@ body[data-sos] .main {
 
 .sos-timer.is-done {
   color: var(--accent-ink);
+}
+
+.tmr__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
 }
 
 /* Step 3 — dua */
@@ -2339,6 +2415,12 @@ body[data-sos] .main {
   margin-top: 8px;
 }
 
+@media (min-height: 700px) {
+  .tmr {
+    width: min(56vw, 240px);
+  }
+}
+
 @media (max-height: 560px) {
   .sos__run {
     min-height: 0;
@@ -2367,7 +2449,8 @@ body[data-sos] .main {
   }
 
   .sos__dot,
-  .ground__bar span {
+  .ground__bar span,
+  .tmr__dot {
     transition: none;
   }
 }

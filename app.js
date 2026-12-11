@@ -1243,6 +1243,31 @@
 
   var sosTimerEl = document.querySelector("[data-sos-timer]");
   var sosTimerNote = document.querySelector("[data-sos-timer-note]");
+  var timerRingEl = document.querySelector("[data-timer-dots]");
+  var timerDots = [];
+  var breathStarted = false;
+
+  if (timerRingEl) {
+    var SVG_NS = "http://www.w3.org/2000/svg";
+
+    for (var timerDotIndex = 0; timerDotIndex < 60; timerDotIndex += 1) {
+      var timerDotAngle = ((timerDotIndex * 6) - 90) * (Math.PI / 180);
+      var timerDot = document.createElementNS(SVG_NS, "circle");
+
+      timerDot.setAttribute(
+        "cx",
+        (100 + 88 * Math.cos(timerDotAngle)).toFixed(2)
+      );
+      timerDot.setAttribute(
+        "cy",
+        (100 + 88 * Math.sin(timerDotAngle)).toFixed(2)
+      );
+      timerDot.setAttribute("r", "2.6");
+      timerDot.setAttribute("class", "tmr__dot");
+      timerRingEl.appendChild(timerDot);
+      timerDots.push(timerDot);
+    }
+  }
 
   var sosReciteBtn = document.querySelector("[data-sos-recite]");
   var sosReciteCountEl = document.querySelector("[data-sos-recite-count]");
@@ -1303,19 +1328,30 @@
 
     breatheCircle.style.transition = "none";
     breatheCircle.style.transform = "scale(0.72)";
-    breatheLabel.textContent = "শ্বাস নিন";
-    breatheCount.textContent = "৪";
-    breatheRound.textContent = "রাউন্ড ১ / ৩";
+    breatheLabel.textContent = "প্রস্তুত";
+    breatheCount.textContent = "";
+    breatheRound.textContent = "৩ রাউন্ড · ৪২ সেকেন্ড";
   }
 
-  function startBreathe() {
-    if (!breatheCircle) return;
+  function prepareBreathe() {
+    breathStarted = false;
+    resetBreatheVisual();
 
+    if (sosNextBtn) sosNextBtn.textContent = "শ্বাস শুরু করুন";
+  }
+
+  function clearTimerDots() {
+    timerDots.forEach(function (dot) {
+      dot.classList.remove("is-on");
+    });
+  }
+
+  function beginBreathing() {
     var phase = 0;
     var round = 1;
     var left = SOS_BREATH[0].seconds;
 
-    resetBreatheVisual();
+    breatheRound.textContent = "রাউন্ড ১ / ৩";
 
     function paintPhase() {
       var current = SOS_BREATH[phase];
@@ -1362,11 +1398,39 @@
     sosTimers.push(id);
   }
 
+  function startBreathe() {
+    if (!breatheCircle || breathStarted) return;
+
+    breathStarted = true;
+    sosNextBtn.textContent = "পরের ধাপ";
+    breatheLabel.textContent = "প্রস্তুত হোন";
+    breatheCount.textContent = "৩";
+    breatheRound.textContent = "শ্বাস শুরু হচ্ছে";
+
+    var lead = 3;
+
+    var id = window.setInterval(function () {
+      lead -= 1;
+
+      if (lead > 0) {
+        breatheCount.textContent = toBengali(lead);
+        return;
+      }
+
+      window.clearInterval(id);
+      beginBreathing();
+    }, 1000);
+
+    sosTimers.push(id);
+  }
+
   function startSosTimer() {
     if (!sosTimerEl) return;
 
     var left = 60;
+    var elapsed = 0;
 
+    clearTimerDots();
     sosTimerEl.classList.remove("is-done");
     sosTimerNote.textContent = "বাকি সময়";
 
@@ -1381,6 +1445,12 @@
 
     var id = window.setInterval(function () {
       left -= 1;
+      elapsed += 1;
+
+      if (timerDots[elapsed - 1]) {
+        timerDots[elapsed - 1].classList.add("is-on");
+      }
+
       paint();
 
       if (left > 0) return;
@@ -1479,7 +1549,7 @@
 
     window.scrollTo(0, 0);
 
-    if (step === 1) startBreathe();
+    if (step === 1) prepareBreathe();
     if (step === 2) startSosTimer();
     if (step === 3) resetRecite();
     if (step === 4) startGrounding();
@@ -1503,6 +1573,7 @@
   }
 
   function resetSosVisuals() {
+    breathStarted = false;
     resetBreatheVisual();
     resetRecite();
 
@@ -1559,6 +1630,11 @@
     });
 
     sosNextBtn.addEventListener("click", function () {
+      if (sosStep === 1 && !breathStarted) {
+        startBreathe();
+        return;
+      }
+
       if (sosStep >= SOS_TOTAL) showSosEnd();
       else setSosStep(sosStep + 1);
     });

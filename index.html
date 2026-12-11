@@ -13,6 +13,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="সবর" />
+  <link rel="icon" href="icons/logo.svg" type="image/svg+xml" />
   <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
@@ -20,6 +21,11 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <path id="logo-sad" fill="currentColor" d="M4.988428158148506 19.88138862102218Q3.0366441658630663 19.88138862102218 2.018322082931533 18.735776277724206Q1.0 17.59016393442623 1.0 15.415621986499517Q1.0 14.323047251687559 1.5409836065573772 12.27579556412729L2.4956605593056898 12.509161041465765Q2.1986499517839926 13.495660559305689 2.1986499517839926 14.238187078109931Q2.1986499517839926 15.786885245901638 2.8987463837994216 16.545323047251685Q3.5988428158148507 17.303760848601733 5.041465766634523 17.303760848601733Q6.759884281581485 17.303760848601733 7.963837994214079 16.86354869816779Q9.167791706846673 16.423336547733847 10.313404050144648 15.373191899710703L9.698167791706847 14.153326904532303Q8.9450337512054 12.774349083895853 8.711668273866923 12.243972999035678Q8.478302796528448 11.713596914175504 8.478302796528448 11.405978784956604Q8.478302796528448 10.483124397299903 9.008678881388622 9.783027965284473Q9.539054966248795 9.082931533269043 10.674059787849567 8.541947926711668Q10.695274831243973 8.669238187078108 10.711186113789779 8.79652844744455Q10.727097396335584 8.923818707810991 11.119575699132112 11.278688524590162L11.702989392478303 11.469623915139826Q16.062680810028933 5.709739633558339 18.608486017357766 5.709739633558339Q19.393442622950822 5.709739633558339 20.422372227579558 6.3621022179363536Q21.451301832208294 7.014464802314367 22.22565091610415 7.94262295081967Q23.000000000000004 8.870781099324974 23.000000000000004 9.49662487945998Q23.000000000000004 10.907425265188042 22.093056894889106 12.005303760848602Q21.186113789778208 13.10318225650916 19.377531340405014 13.75024108003857Q17.568948891031823 14.397299903567983 15.627772420443586 14.397299903567983Q13.633558341369335 14.397299903567983 11.490838958534233 13.888138862102217L11.522661523625844 14.556412729026036Q11.522661523625844 15.999035679845708 10.652844744455159 17.240115718418515Q9.783027965284475 18.48119575699132 8.276759884281581 19.181292189006747Q6.770491803278689 19.88138862102218 4.988428158148506 19.88138862102218ZM15.839922854387657 11.999999999999998Q17.409836065573774 11.999999999999998 18.77820636451302 11.63934426229508Q20.14657666345227 11.278688524590162 21.73770491803279 10.50433944069431Q19.78592092574735 8.266152362584377 18.067502410800387 8.266152362584377Q17.43105110896818 8.266152362584377 16.651398264223722 8.67984570877531Q15.871745419479266 9.093539054966246 14.954194792671167 9.920925747348118Q14.036644165863066 10.74831243972999 13.135004821600772 11.787849566055929Q14.726133076181293 11.999999999999998 15.839922854387657 11.999999999999998ZM13.98360655737705 4.118611378977819ZM17.12343297974928 16.052073288331727Z" />
+    </defs>
+  </svg>
   <a class="skip-link" href="#main">মূল কনটেন্টে যান</a>
 
   <!-- Top bar: mobile only, sticky, translucent -->
@@ -27,9 +33,8 @@
     <div class="topbar__inner">
       <a class="brand" href="#/home" aria-label="সবর — হোমে ফিরুন">
         <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <circle cx="12" cy="12" r="7.4" />
-            <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+          <svg viewBox="0 0 24 24" focusable="false">
+            <use href="#logo-sad" />
           </svg>
         </span>
         <span class="brand__name">সবর</span>
@@ -77,9 +82,8 @@
     <aside class="sidebar">
       <a class="brand sidebar__brand" href="#/home" aria-label="সবর — হোমে ফিরুন">
         <span class="brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
-            <circle cx="12" cy="12" r="7.4" />
-            <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+          <svg viewBox="0 0 24 24" focusable="false">
+            <use href="#logo-sad" />
           </svg>
         </span>
         <span class="brand__name">সবর</span>
@@ -747,33 +751,38 @@
 
             <section class="sos-step" data-sos-step="1" hidden aria-labelledby="sos-step-1-title">
               <h2 class="sos-step__title" id="sos-step-1-title" tabindex="-1">থামুন</h2>
-              <p class="sos-step__text">ফোনটা নিচে রাখুন। পিঠ সোজা করুন। শুধু শ্বাসে মন দিন।</p>
+              <p class="sos-step__text">ফোনটা নিচে রাখুন। বৃত্ত বড় হলে শ্বাস নিন, ছোট হলে ছাড়ুন।</p>
 
               <div class="breathe">
                 <div class="breathe__ring" aria-hidden="true"></div>
                 <div class="breathe__circle" data-breathe-circle aria-hidden="true"></div>
                 <div class="breathe__face" aria-hidden="true">
-                  <span class="breathe__label" data-breathe-label>শ্বাস নিন</span>
-                  <span class="breathe__count" data-breathe-count>৪</span>
+                  <span class="breathe__label" data-breathe-label>প্রস্তুত</span>
+                  <span class="breathe__count" data-breathe-count></span>
                 </div>
               </div>
 
-              <p class="sos-step__meta" data-breathe-round>রাউন্ড ১ / ৩</p>
+              <p class="sos-step__meta" data-breathe-round>৩ রাউন্ড · ৪২ সেকেন্ড</p>
             </section>
 
             <section class="sos-step" data-sos-step="2" hidden aria-labelledby="sos-step-2-title">
               <h2 class="sos-step__title" id="sos-step-2-title" tabindex="-1">শরীর</h2>
               <p class="sos-step__text">শরীর নাড়ালে মনের গতি কমে। একটা একটা করে করুন।</p>
 
-              <ul class="sos-list">
+              <ul class="sos-list sos-list--compact">
                 <li>উঠে দাঁড়ান</li>
                 <li>ঘরে ২০ কদম হাঁটুন</li>
                 <li>এক গ্লাস পানি পান করুন</li>
                 <li>ঠান্ডা পানি দিয়ে মুখ ধুয়ে নিন</li>
               </ul>
 
-              <p class="sos-timer" data-sos-timer>০১:০০</p>
-              <p class="sos-step__meta" data-sos-timer-note>বাকি সময়</p>
+              <div class="tmr">
+                <svg class="tmr__ring" viewBox="0 0 200 200" aria-hidden="true" data-timer-dots></svg>
+                <div class="tmr__face">
+                  <p class="sos-timer" data-sos-timer>০১:০০</p>
+                  <p class="tmr__note" data-sos-timer-note>বাকি সময়</p>
+                </div>
+              </div>
             </section>
 
             <section class="sos-step" data-sos-step="3" hidden aria-labelledby="sos-step-3-title">

@@ -50,11 +50,11 @@ python3 -m http.server 8080
 | --- | --- |
 | `index.html` | সব পেজের মার্কআপ |
 | `styles.css` | ডিজাইন টোকেন, লেআউট, রেসপন্সিভ স্টাইল |
-| `app.js` | স্টোরেজ, লাইভ কাউন্টার, র‍্যাঙ্ক/হিস্টরি রেন্ডার, রিসেট ফ্লো, ইনস্টল প্রম্পট |
+| `app.js` | স্টোরেজ, লাইভ কাউন্টার, র‍্যাঙ্ক/হিস্টরি রেন্ডার, রিসেট ও SOS ফ্লো, ইনস্টল প্রম্পট |
 | `manifest.webmanifest` | অ্যাপের নাম, আইকন, রঙ, শর্টকাট |
 | `sw.js` | অফলাইন ক্যাশ ও আপডেট |
-| `icons/` | ১৯২/৫১২ আইকন, maskable আইকন, Apple touch icon |
+| `icons/` | `logo.svg` (ও favicon), ১৯২/৫১২ আইকন, maskable আইকন, Apple touch icon |
 | `fonts/` | Anek Bangla (self-hosted, SIL OFL 1.1 — `fonts/OFL.txt`) |
-| `tools/make-icons.py` | আইকন আবার বানানোর স্ক্রিপ্ট (Pillow লাগে) |
+| `tools/make-icons.py` | আইকন আবার বানানোর স্ক্রিপ্ট (Pillow + Noto Naskh Arabic Bold) |
 
-ডিজাইন: Anek Bangla, ক্রিম সারফেস (`#f3f0e8`), সবুজ অ্যাকসেন্ট (`#2f6f62`)।
+ডিজাইন: Anek Bangla, ক্রিম সারফেস (`#f3f0e8`), সবুজ অ্যাকসেন্ট (`#2f6f62`)। লোগো: Arabic monogram **ص**।
