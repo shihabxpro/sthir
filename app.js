@@ -1436,10 +1436,6 @@ import {
     );
   }
 
-  function earliestStart() {
-    return runs.length ? Math.max(MIN_START, runs[0].endedAt) : MIN_START;
-  }
-
   function updateStartSummary() {
     if (!startSummaryEl) return;
 
@@ -1466,16 +1462,18 @@ import {
   function openStartDialog(trigger) {
     if (!startDialog || !startInput) return;
 
+    /* Any past time is allowed, even before the latest reset: people often
+       only open the app a day after they actually stopped. Archived runs stay
+       untouched, so overlapping dates are possible by design. */
     var now = Date.now();
-    var earliest = earliestStart();
-    var value = Math.min(now, Math.max(earliest, startedAt));
+    var value = Math.min(now, Math.max(MIN_START, startedAt));
 
     startTrigger = trigger || null;
     pendingStart = 0;
     startDialog.returnValue = "";
     showStartError("");
 
-    startInput.min = toDateTimeLocal(earliest);
+    startInput.min = toDateTimeLocal(MIN_START);
     startInput.max = toDateTimeLocal(now);
     startInput.value = toDateTimeLocal(value);
 
@@ -1528,12 +1526,6 @@ import {
       if (chosen < MIN_START) {
         event.preventDefault();
         showStartError(t("startTooOld"));
-        return;
-      }
-
-      if (chosen < earliestStart()) {
-        event.preventDefault();
-        showStartError(t("startBeforeReset"));
         return;
       }
 
