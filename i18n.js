@@ -332,7 +332,7 @@ var DICT = {
     startTooOld: "The start can't be before 2000.",
     clearSummary: "{n}. Your current streak stays.",
     clearSummaryEmpty: "No saved streaks yet.",
-    clearDialogText: "This deletes {n} from this device, with their dates, reasons and notes. Your current streak keeps running. This can't be undone.",
+    clearDialogText: "This deletes {n} from this device, along with the dates, reasons and notes. Your current streak keeps running. This can't be undone.",
     clearDoneTitle: "History cleared",
     clearDoneText: "Your current streak is still running.",
     ready: "Ready",
