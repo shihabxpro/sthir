@@ -2,7 +2,7 @@
   "id": "./",
   "name": "সবর — পরিষ্কার দিনের হিসাব",
   "short_name": "সবর",
-  "description": "নিজের পরিষ্কার দিনের হিসাব রাখার ছোট, শান্ত অ্যাপ। লাইভ কাউন্টার, র্যাঙ্ক আর হিস্টরি — সব ডেটা শুধু আপনার ফোনে।",
+  "description": "পর্ন বা অনুপযুক্ত কনটেন্ট থেকে বিরত থাকার দিনের কাউন্টার। লাইভ স্ট্রিক, র‍্যাঙ্ক আর হিস্টরি — সব ডেটা শুধু আপনার ফোনে।",
   "lang": "bn",
   "dir": "ltr",
   "start_url": "./",
@@ -12,7 +12,7 @@
   "orientation": "portrait",
   "background_color": "#f3f0e8",
   "theme_color": "#f3f0e8",
-  "categories": ["lifestyle", "health", "productivity"],
+  "categories": ["lifestyle", "health"],
   "icons": [
     {
       "src": "icons/icon-192.png",
