@@ -28,8 +28,6 @@ var STATIC_EN = {
   "সেটিংস": "Settings",
   "আপনার স্ট্রিক": "Your streak",
   "চলমান স্ট্রিক": "Current streak",
-  "আজকের কথা": "Today's line",
-  "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।": "Patience isn't standing still. It's choosing again, every day.",
   "দিন": "days",
   "নবীন": "Beginner",
   "জাগরণ": "Awakening",
@@ -362,47 +360,6 @@ var lang = "bn";
 var textOriginals = new WeakMap();
 var attrOriginals = new WeakMap();
 
-/* One line a day under the home counter. Written for this app, so no
-   attribution is invented. Keep both languages short and plain. */
-var QUOTES = [
-  {
-    bn: "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।",
-    en: "Patience isn't standing still. It's choosing again, every day."
-  },
-  {
-    bn: "যে মুহূর্তটা পেরিয়ে গেল, সেটাই আপনার নতুন অভ্যাস।",
-    en: "The moment you just passed is your new habit."
-  },
-  {
-    bn: "শরীর ক্লান্ত হতে পারে; সিদ্ধান্ত নয়।",
-    en: "The body can tire. The decision doesn't have to."
-  },
-  {
-    bn: "এক দিন বাদ পড়া হার নয় — আবার শুরু করাই সবর।",
-    en: "A missed day isn't a loss. Starting again is sabr."
-  },
-  {
-    bn: "উত্তেজনা ঢেউয়ের মতো — উঠবে, আবার নামবে।",
-    en: "An urge is a wave. It rises, and it falls."
-  },
-  {
-    bn: "নিজের সঙ্গে আস্তে কথা বলুন; এখানে তাড়াহুড়োর কিছু নেই।",
-    en: "Talk to yourself slowly. There's no hurry here."
-  },
-  {
-    bn: "ছোট করে রাখা প্রতিশ্রুতিই সবচেয়ে টেকসই।",
-    en: "A small promise is the one that lasts."
-  },
-  {
-    bn: "আজকের অংশটা আজই সারুন — কাল নিজেকে ধন্যবাদ দেবেন।",
-    en: "Finish today's part today. Tomorrow, thank yourself."
-  },
-  {
-    bn: "অপেক্ষা করার মধ্যেও একটা শক্তি আছে।",
-    en: "There is strength in waiting."
-  }
-];
-
 function normalizeSpace(value) {
   return String(value).replace(/\s+/g, " ").trim();
 }
@@ -518,18 +475,6 @@ export function streakCount(value) {
   }
 
   return num(count) + "টি পুরোনো স্ট্রিক";
-}
-
-/* Stable for a whole local day, so the line changes at midnight and not on
-   every reload. The mixed-radix key sidesteps DST-length days. */
-export function quoteOfDay() {
-  var now = new Date();
-  var index =
-    (now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate()) %
-    QUOTES.length;
-  var quote = QUOTES[index];
-
-  return quote[lang] || quote.bn;
 }
 
 export function rankName(rank) {

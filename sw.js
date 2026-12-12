@@ -8,7 +8,7 @@
 
 "use strict";
 
-var CACHE_VERSION = "v17";
+var CACHE_VERSION = "v18";
 var SHELL_CACHE = "sthir-shell-" + CACHE_VERSION;
 
 var SHELL = [

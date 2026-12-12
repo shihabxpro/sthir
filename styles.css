@@ -148,8 +148,7 @@ a {
 .confirm__title,
 .sos__title,
 .sos-step__title,
-.sos__end-title,
-.home-quote__text {
+.sos__end-title {
   font-family: var(--font-display);
 }
 
@@ -706,9 +705,11 @@ html[data-privacy="on"] .main {
   height: 15px;
 }
 
-/* Next-rank progress, directly under the dial */
+/* Next-rank progress, just below the card */
 .next-rank {
   width: 100%;
+  max-width: 420px;
+  margin: 16px auto 0;
   text-align: left;
 }
 
@@ -736,7 +737,7 @@ html[data-privacy="on"] .main {
 }
 
 .next-rank__track {
-  height: 6px;
+  height: 4px;
   margin-top: 8px;
   border-radius: 999px;
   background: var(--track);
@@ -814,42 +815,6 @@ html[data-privacy="on"] .main {
 .resetbtn:hover {
   background: var(--danger-wash-strong);
   border-color: var(--danger-strong);
-}
-
-/* One quiet line under the counter; changes at local midnight. The quote
-   comes first and the small label reads like its source, so the block feels
-   like a pull-quote rather than a form field. */
-.home-quote {
-  max-width: 400px;
-  margin: 24px auto 0;
-  padding: 0 10px;
-  text-align: center;
-}
-
-.home-quote__mark {
-  display: block;
-  margin-bottom: 2px;
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 2rem;
-  line-height: 1;
-  opacity: 0.4;
-}
-
-.home-quote__text {
-  margin: 0;
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.7;
-  text-wrap: balance;
-}
-
-.home-quote__label {
-  margin: 9px 0 0;
-  color: var(--muted);
-  font-size: 0.74rem;
 }
 
 /* Reset confirmation */
