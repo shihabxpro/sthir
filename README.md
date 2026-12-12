@@ -27,6 +27,40 @@
 3. স্ট্রিক ভাঙলে **রিসেট** চাপুন — কারণ লিখতে পারেন, না লিখলেও চলে।
 4. উত্তেজনা এলে উপরের **SOS** চাপুন। পাঁচটা ছোট ধাপে নিজেকে থামানোর গাইড।
 
+## অ্যাপের ঝলক
+
+নিচের স্ক্রিনশটগুলো আসল অ্যাপ থেকে নেওয়া — ফোনের জন্য বানানো, ৩৯০ পিক্সেল চওড়া স্ক্রিনে।
+
+<p align="center">
+  <img src="screenshots/home-light.png" width="330" alt="হোম — লাইভ স্ট্রিক, পরের র্যাঙ্ক আর আজকের কথা" />
+  <br />
+  <sub>হোম — লাইভ স্ট্রিক, পরের র্যাঙ্ক আর আজকের কথা</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/rank.png" width="330" alt="পদযাত্রা — ১২টি র্যাঙ্ক ও অগ্রগতি" />
+  <br />
+  <sub>পদযাত্রা — ১২টি র্যাঙ্ক ও অগ্রগতি</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/history.png" width="330" alt="হিস্টরি — পুরোনো স্ট্রিক, কারণ আর ফিল্টার" />
+  <br />
+  <sub>হিস্টরি — পুরোনো স্ট্রিক, কারণ আর ফিল্টার</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/sos.png" width="330" alt="SOS — পাঁচ ধাপের শান্ত হওয়ার গাইড" />
+  <br />
+  <sub>SOS — পাঁচ ধাপের শান্ত হওয়ার গাইড</sub>
+</p>
+
+<p align="center">
+  <img src="screenshots/home-dark-en.png" width="330" alt="ডার্ক মোড ও English — থিম আর ভাষা" />
+  <br />
+  <sub>ডার্ক মোড ও English — থিম আর ভাষা</sub>
+</p>
+
 ## ফিচার
 
 ### হোম — লাইভ কাউন্টার
@@ -152,6 +186,7 @@ python3 -m http.server 8080
 | `manifest.webmanifest` | অ্যাপের নাম, আইকন, রঙ, শর্টকাট |
 | `sw.js` | অফলাইন ক্যাশ ও আপডেট |
 | `icons/` | `logo.svg` (ও favicon), ১৯২/৫১২ আইকন, maskable আইকন, Apple touch icon |
+| `screenshots/` | README-তে ব্যবহৃত মোবাইল স্ক্রিনশট |
 | `fonts/` | Anek Bangla, English-এর Fraunces + DM Sans; সব self-hosted, SIL OFL 1.1 — লাইসেন্স ফাইল `fonts/`-এ |
 | `tools/make-icons.py` | আইকন আবার বানানোর স্ক্রিপ্ট (Pillow + Noto Naskh Arabic Bold) |
 
