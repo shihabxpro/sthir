@@ -20,7 +20,9 @@ import {
   rankName,
   rankAlt,
   monthName,
-  elapsedLabel
+  elapsedLabel,
+  streakCount,
+  quoteOfDay
 } from "./i18n.js";
 
 (function () {
@@ -316,6 +318,14 @@ import {
   var longestStreakEl = document.querySelector("[data-longest-streak]");
   var historyEmptyEl = document.querySelector("[data-history-empty]");
   var historyEmptyTextEl = document.querySelector("[data-history-empty-text]");
+
+  var quoteTextEl = document.querySelector("[data-quote-text]");
+  var clearButton = document.querySelector("[data-clear-history]");
+  var clearDialog = document.getElementById("clear-dialog");
+  var clearSummaryEl = document.querySelector("[data-clear-summary]");
+  var clearDialogTextEl = document.querySelector(
+    "[data-clear-dialog-text]"
+  );
 
   /* 60 dots, one per second of the current minute. */
   var secondDots = [];
@@ -773,6 +783,40 @@ import {
     if (historyEmptyEl) historyEmptyEl.hidden = !!html;
   }
 
+  var lastQuoteKey = "";
+
+  function renderQuote(force) {
+    if (!quoteTextEl) return;
+
+    var today = new Date();
+    var key =
+      today.getFullYear() + "-" + today.getMonth() + "-" + today.getDate();
+
+    if (!force && key === lastQuoteKey) return;
+
+    lastQuoteKey = key;
+    quoteTextEl.textContent = quoteOfDay();
+  }
+
+  /* Settings card state: the button is useless with an empty archive. */
+  function updateHistoryCard() {
+    var count = runs.length;
+
+    if (clearButton) clearButton.disabled = count === 0;
+
+    if (clearSummaryEl) {
+      clearSummaryEl.textContent = count
+        ? t("clearSummary", { n: streakCount(count) })
+        : t("clearSummaryEmpty");
+    }
+
+    if (clearDialogTextEl) {
+      clearDialogTextEl.textContent = t("clearDialogText", {
+        n: streakCount(count)
+      });
+    }
+  }
+
   if (historyFilterEl) {
     historyFilterEl.addEventListener("click", function (event) {
       var target = event.target;
@@ -885,6 +929,7 @@ import {
         });
         runs = runs.slice(0, MAX_RUNS);
         saveRuns();
+        updateHistoryCard();
 
         startedAt = endedAt;
         saveStartedAt(startedAt);
@@ -1100,6 +1145,7 @@ import {
     var days = Math.floor(elapsed / DAY_SECONDS);
 
     renderHome(elapsed, days);
+    renderQuote(false);
 
     if (force || days !== lastRenderedDay) {
       lastRenderedDay = days;
@@ -1537,6 +1583,65 @@ import {
 
   updateStartSummary();
 
+  /* ---------- Clear history ------------------------------------------------ */
+
+  var clearTrigger = null;
+
+  function openClearDialog(trigger) {
+    if (!clearDialog || !clearButton || clearButton.disabled) return;
+
+    clearTrigger = trigger || null;
+    clearDialog.returnValue = "";
+    updateHistoryCard();
+
+    if (typeof clearDialog.showModal === "function") {
+      clearDialog.showModal();
+    } else {
+      clearDialog.setAttribute("open", "");
+    }
+
+    var body = clearDialog.querySelector(".confirm__body");
+
+    if (body) {
+      try {
+        body.focus({ preventScroll: true });
+      } catch (error) {
+        body.focus();
+      }
+    }
+  }
+
+  if (clearButton && clearDialog) {
+    clearButton.addEventListener("click", function () {
+      openClearDialog(clearButton);
+    });
+
+    clearDialog.addEventListener("close", function () {
+      /* This dialog has no fields, so the page was never locked; only the
+         archive changes. The running streak keeps its startedAt. */
+      if (clearDialog.returnValue === "clear") {
+        runs = [];
+        saveRuns();
+        updateHistoryCard();
+        lastRenderedDay = null;
+        renderAll(true);
+        showToast(t("clearDoneTitle"), t("clearDoneText"));
+      }
+
+      if (clearTrigger && clearTrigger.focus) {
+        try {
+          clearTrigger.focus({ preventScroll: true });
+        } catch (error) {
+          clearTrigger.focus();
+        }
+      }
+
+      clearTrigger = null;
+    });
+  }
+
+  updateHistoryCard();
+
   /* ---------- Theme -------------------------------------------------------- */
 
   var THEME_KEY = "sthir:theme";
@@ -1652,6 +1757,8 @@ import {
     updateOfflineCard();
     setPrivacy(privacyOn);
     hideToast();
+    updateHistoryCard();
+    renderQuote(true);
     lastRenderedDay = null;
     renderAll(true);
   }

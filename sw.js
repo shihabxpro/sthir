@@ -8,7 +8,7 @@
 
 "use strict";
 
-var CACHE_VERSION = "v14";
+var CACHE_VERSION = "v15";
 var SHELL_CACHE = "sthir-shell-" + CACHE_VERSION;
 
 var SHELL = [
@@ -23,6 +23,9 @@ var SHELL = [
   "./fonts/anek-bangla-bengali.woff2",
   "./fonts/anek-bangla-latin.woff2",
   "./fonts/anek-bangla-latin-ext.woff2",
+  "./fonts/english.css",
+  "./fonts/fraunces-latin.woff2",
+  "./fonts/instrument-sans-latin.woff2",
   "./icons/logo.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

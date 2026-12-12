@@ -46,8 +46,20 @@
 
   --font: "Anek Bangla", "Noto Sans Bengali", system-ui, -apple-system,
     "Segoe UI", sans-serif;
+  --font-display: "Anek Bangla", "Noto Sans Bengali", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
 
   --topbar-h: 60px;
+}
+
+/* English switches pairing: Instrument Sans for text, Fraunces for display.
+   Bengali stays in the stack because English screens still show the Bengali
+   rank names as their second label. */
+html[lang="en"] {
+  --font: "Instrument Sans", "Anek Bangla", "Noto Sans Bengali", system-ui,
+    -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", "Anek Bangla", "Noto Sans Bengali", Georgia,
+    serif;
 }
 
 /* Dark theme: same warm restraint, lower light. Buttons invert because the
@@ -124,6 +136,21 @@ svg {
 
 a {
   color: inherit;
+}
+
+/* Headings, brand, the day count and rank names use the display face. */
+.page__head h1,
+.section-title,
+.ladder__title,
+.brand__name,
+.dial__days,
+.rank-card__name,
+.confirm__title,
+.sos__title,
+.sos-step__title,
+.sos__end-title,
+.home-quote__text {
+  font-family: var(--font-display);
 }
 
 [hidden] {
@@ -789,6 +816,38 @@ html[data-privacy="on"] .main {
   border-color: var(--danger-strong);
 }
 
+/* One quiet line under the counter; changes at local midnight. */
+.home-quote {
+  max-width: 420px;
+  margin: 26px auto 0;
+  padding: 0 10px;
+  text-align: center;
+}
+
+.home-quote::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin: 0 auto 12px;
+  background: var(--line);
+}
+
+.home-quote__label {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.home-quote__text {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
 /* Reset confirmation */
 .confirm {
   position: fixed;
@@ -1041,6 +1100,15 @@ html[data-dialog-open="true"] body {
 .btn--solid:hover {
   border-color: var(--accent-ink);
   background: var(--accent-ink);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--ghost:disabled:hover {
+  background: transparent;
 }
 
 /* Success toast after a reset */

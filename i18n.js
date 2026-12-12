@@ -28,6 +28,8 @@ var STATIC_EN = {
   "সেটিংস": "Settings",
   "আপনার স্ট্রিক": "Your streak",
   "চলমান স্ট্রিক": "Current streak",
+  "আজকের কথা": "Today's line",
+  "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।": "Patience isn't standing still. It's choosing again, every day.",
   "দিন": "days",
   "নবীন": "Beginner",
   "জাগরণ": "Awakening",
@@ -82,6 +84,13 @@ var STATIC_EN = {
   "প্রস্তুত": "Ready",
   "আপনার ডেটা": "Your data",
   "দিনের হিসাব, র‍্যাঙ্ক আর পুরো হিস্টরি শুধু এই ডিভাইসের ব্রাউজারে জমা থাকে। কোনো সার্ভারে যায় না। ব্রাউজার ডেটা ক্লিয়ার করলে বা অ্যাপ মুছে ফেললে সেগুলোও মুছে যাবে।": "Day count, rank and full history are kept only in this device's browser. Nothing goes to a server. Clearing browser data or removing the app will erase them too.",
+  "হিস্টরি মুছুন": "Clear history",
+  "মুছুন": "Clear",
+  "এখনো কোনো পুরোনো স্ট্রিক জমা হয়নি।": "No saved streaks yet.",
+  "সব হিস্টরি মুছবেন?": "Clear all history?",
+  "পুরোনো স্ট্রিকগুলো তারিখ ও কারণসহ এই ডিভাইস থেকে মুছে যাবে। এটি আর ফিরিয়ে আনা যাবে না।": "Saved streaks, with their dates and reasons, will be removed from this device. This can't be undone.",
+  "হিস্টরি মুছলে কী হয়": "What clearing history does",
+  "হিস্টরি মুছলে শুধু জমে থাকা পুরোনো স্ট্রিকগুলো, তাদের তারিখ আর কারণ মুছে যায়। চলমান স্ট্রিক চলতেই থাকে। একবার মুছে ফেললে সেটি আর ফিরিয়ে আনা যায় না।": "Clearing history removes only the saved streaks, along with their dates and reasons. Your current streak keeps running. Once removed, they can't be brought back.",
   "কীভাবে কাজ করে": "How it works",
   "কাউন্টার কীভাবে চলে": "How the counter works",
   "কাউন্টার আপনার শুরুর সময় ধরে হিসাব রাখে। অ্যাপ বন্ধ থাকলেও সময় এগোয়, আবার খুললেই সঠিক দিন দেখবে। ইন্টারনেট বা অ্যাকাউন্টের দরকার নেই।": "The counter counts from your start time. Time keeps moving while the app is closed, and the right day shows when you return. No internet or account needed.",
@@ -242,6 +251,11 @@ var DICT = {
     startFuture: "ভবিষ্যতের সময় দেওয়া যাবে না।",
     startBeforeReset: "শেষ রিসেটের আগে শুরু করা যাবে না।",
     startTooOld: "২০০০ সালের আগের সময় দেওয়া যাবে না।",
+    clearSummary: "{n} জমা আছে। চলমান স্ট্রিক অক্ষত থাকবে।",
+    clearSummaryEmpty: "এখনো কোনো পুরোনো স্ট্রিক জমা হয়নি।",
+    clearDialogText: "এই ডিভাইস থেকে {n} মুছে যাবে — তারিখ, কারণ আর নোটসহ। চলমান স্ট্রিক আগের মতোই চলবে। এটি আর ফিরিয়ে আনা যাবে না।",
+    clearDoneTitle: "হিস্টরি মুছে ফেলা হয়েছে",
+    clearDoneText: "চলমান স্ট্রিক আগের মতোই চলছে।",
     ready: "প্রস্তুত",
     roundPlan: "৩ রাউন্ড · ৪২ সেকেন্ড",
     startBreath: "শ্বাস শুরু করুন",
@@ -316,6 +330,11 @@ var DICT = {
     startFuture: "The start can't be in the future.",
     startBeforeReset: "The start can't be before the last reset.",
     startTooOld: "The start can't be before 2000.",
+    clearSummary: "{n}. Your current streak stays.",
+    clearSummaryEmpty: "No saved streaks yet.",
+    clearDialogText: "This deletes {n} from this device, with their dates, reasons and notes. Your current streak keeps running. This can't be undone.",
+    clearDoneTitle: "History cleared",
+    clearDoneText: "Your current streak is still running.",
     ready: "Ready",
     roundPlan: "3 rounds · 42 seconds",
     startBreath: "Start breathing",
@@ -347,6 +366,47 @@ var DICT = {
 var lang = "bn";
 var textOriginals = new WeakMap();
 var attrOriginals = new WeakMap();
+
+/* One line a day under the home counter. Written for this app, so no
+   attribution is invented. Keep both languages short and plain. */
+var QUOTES = [
+  {
+    bn: "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।",
+    en: "Patience isn't standing still. It's choosing again, every day."
+  },
+  {
+    bn: "যে মুহূর্তটা পেরিয়ে গেল, সেটাই আপনার নতুন অভ্যাস।",
+    en: "The moment you just passed is your new habit."
+  },
+  {
+    bn: "শরীর ক্লান্ত হতে পারে; সিদ্ধান্ত নয়।",
+    en: "The body can tire. The decision doesn't have to."
+  },
+  {
+    bn: "এক দিন বাদ পড়া হার নয় — আবার শুরু করাই সবর।",
+    en: "A missed day isn't a loss. Starting again is sabr."
+  },
+  {
+    bn: "উত্তেজনা ঢেউয়ের মতো — উঠবে, আবার নামবে।",
+    en: "An urge is a wave. It rises, and it falls."
+  },
+  {
+    bn: "নিজের সঙ্গে আস্তে কথা বলুন; এখানে তাড়াহুড়োর কিছু নেই।",
+    en: "Talk to yourself slowly. There's no hurry here."
+  },
+  {
+    bn: "ছোট করে রাখা প্রতিশ্রুতিই সবচেয়ে টেকসই।",
+    en: "A small promise is the one that lasts."
+  },
+  {
+    bn: "আজকের অংশটা আজই সারুন — কাল নিজেকে ধন্যবাদ দেবেন।",
+    en: "Finish today's part today. Tomorrow, thank yourself."
+  },
+  {
+    bn: "অপেক্ষা করার মধ্যেও একটা শক্তি আছে।",
+    en: "There is strength in waiting."
+  }
+];
 
 function normalizeSpace(value) {
   return String(value).replace(/\s+/g, " ").trim();
@@ -451,6 +511,30 @@ export function dayUnit(value) {
   if (lang === "en") return Math.floor(value) === 1 ? "day" : "days";
 
   return "দিন";
+}
+
+/* "3 saved streaks" / "৩টি পুরোনো স্ট্রিক" — the noun travels with the
+   number so sentences can stay in the dictionary. */
+export function streakCount(value) {
+  var count = Math.max(0, Math.floor(value));
+
+  if (lang === "en") {
+    return count + (count === 1 ? " saved streak" : " saved streaks");
+  }
+
+  return num(count) + "টি পুরোনো স্ট্রিক";
+}
+
+/* Stable for a whole local day, so the line changes at midnight and not on
+   every reload. The mixed-radix key sidesteps DST-length days. */
+export function quoteOfDay() {
+  var now = new Date();
+  var index =
+    (now.getFullYear() * 372 + now.getMonth() * 31 + now.getDate()) %
+    QUOTES.length;
+  var quote = QUOTES[index];
+
+  return quote[lang] || quote.bn;
 }
 
 export function rankName(rank) {
