@@ -7,9 +7,26 @@
    ========================================================================== */
 
 import { initSos } from "./sos.js";
+import {
+  initI18n,
+  setLang,
+  getLang,
+  t,
+  num,
+  pad2,
+  days as daysText,
+  daysLeft,
+  dayUnit,
+  rankName,
+  rankAlt,
+  monthName,
+  elapsedLabel
+} from "./i18n.js";
 
 (function () {
   "use strict";
+
+  initI18n();
 
   var ROUTES = ["#/home", "#/rank", "#/history", "#/settings", "#/sos"];
   var navLinks = Array.prototype.slice.call(
@@ -69,23 +86,30 @@ import { initSos } from "./sos.js";
     { days: 365, name: "চ্যাম্পিয়ন", en: "Champion" }
   ];
 
-  var bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-  var bnMonths = [
-    "জানু", "ফেব", "মার্চ", "এপ্রিল", "মে", "জুন",
-    "জুলাই", "আগস্ট", "সেপ্টে", "অক্টোব", "নভে", "ডিসে"
-  ];
-
-  var RESET_REASONS = {
-    porn: "পর্নোগ্রাফিক কনটেন্ট দেখেছি",
-    facebook: "ফেসবুক / ইনস্টাগ্রামে অনুপযুক্ত কনটেন্ট দেখেছি",
-    social: "অন্যান্য সোশ্যাল মিডিয়ায় অনুপযুক্ত কনটেন্ট দেখেছি",
-    web: "অন্য ওয়েবসাইট বা অ্যাপে অনুপযুক্ত কনটেন্ট দেখেছি",
-    multiple: "একাধিক সূত্রে অনুপযুক্ত কনটেন্ট দেখেছি",
-    other: "অন্য কিছু",
-    /* Earlier builds saved these codes; keep their labels readable. */
-    explicit: "অশ্লীল কনটেন্ট দেখেছি",
-    commitment: "নিজের প্রতিশ্রুতি ভেঙেছি",
-    fresh: "নতুন করে শুরু করতে চাই"
+  var REASONS = {
+    bn: {
+      porn: "পর্নোগ্রাফিক কনটেন্ট দেখেছি",
+      facebook: "ফেসবুক / ইনস্টাগ্রামে অনুপযুক্ত কনটেন্ট দেখেছি",
+      social: "অন্যান্য সোশ্যাল মিডিয়ায় অনুপযুক্ত কনটেন্ট দেখেছি",
+      web: "অন্য ওয়েবসাইট বা অ্যাপে অনুপযুক্ত কনটেন্ট দেখেছি",
+      multiple: "একাধিক সূত্রে অনুপযুক্ত কনটেন্ট দেখেছি",
+      other: "অন্য কিছু",
+      /* Earlier builds saved these codes; keep their labels readable. */
+      explicit: "অশ্লীল কনটেন্ট দেখেছি",
+      commitment: "নিজের প্রতিশ্রুতি ভেঙেছি",
+      fresh: "নতুন করে শুরু করতে চাই"
+    },
+    en: {
+      porn: "Saw pornographic content",
+      facebook: "Saw unsuitable content on Facebook / Instagram",
+      social: "Saw unsuitable content on other social media",
+      web: "Saw unsuitable content on another website or app",
+      multiple: "Saw unsuitable content from several sources",
+      other: "Something else",
+      explicit: "Saw explicit content",
+      commitment: "Broke my own commitment",
+      fresh: "Wanted a fresh start"
+    }
   };
 
   var CHECK_ICON =
@@ -100,27 +124,27 @@ import { initSos } from "./sos.js";
     "</svg>";
 
   function toBengali(value) {
-    return String(value).replace(/[0-9]/g, function (digit) {
-      return bnDigits[Number(digit)];
-    });
-  }
-
-  function pad2(value) {
-    return value < 10 ? "0" + value : String(value);
+    return num(value);
   }
 
   function formatDate(timestamp, withYear) {
     var date = new Date(timestamp);
-    var text = toBengali(date.getDate()) + " " + bnMonths[date.getMonth()];
+    var text = num(date.getDate()) + " " + monthName(date.getMonth());
 
     if (withYear) {
-      text += " " + toBengali(date.getFullYear());
+      text += " " + num(date.getFullYear());
     }
 
     return text;
   }
 
+  function reasonLabel(code) {
+    var table = REASONS[getLang()] || REASONS.bn;
 
+    return Object.prototype.hasOwnProperty.call(table, code)
+      ? table[code]
+      : "";
+  }
 
   function escapeHtml(value) {
     return String(value).replace(/[&<>"']/g, function (character) {
@@ -187,10 +211,11 @@ import { initSos } from "./sos.js";
         );
       })
       .map(function (run) {
-        var reason =
-          typeof run.reason === "string" && RESET_REASONS[run.reason]
-            ? run.reason
-            : "";
+        var knownReason =
+          typeof run.reason === "string" &&
+          (Object.prototype.hasOwnProperty.call(REASONS.bn, run.reason) ||
+            Object.prototype.hasOwnProperty.call(REASONS.en, run.reason));
+        var reason = knownReason ? run.reason : "";
 
         return {
           startedAt: Number(run.startedAt),
@@ -235,6 +260,7 @@ import { initSos } from "./sos.js";
 
   var dial = document.querySelector("[data-dial]");
   var daysEl = document.querySelector("[data-days]");
+  var dayUnitEl = document.querySelector("[data-day-unit]");
   var rankNameEl = document.querySelector("[data-rank-name]");
   var rankIconEl = document.querySelector("[data-rank-icon]");
   var nextRankLabelEl = document.querySelector("[data-next-rank-label]");
@@ -370,13 +396,13 @@ import { initSos } from "./sos.js";
         Math.max(0, (elapsed - tierStart) / (tierEnd - tierStart))
       );
 
-      var daysLeft = Math.ceil(
+      var daysRemaining = Math.ceil(
         (nextRank.days * DAY_SECONDS - elapsed) / DAY_SECONDS
       );
 
-      nextRankLabelEl.textContent = "পরের র‍্যাঙ্ক";
-      nextRankNameEl.textContent = nextRank.name;
-      nextRankLeftEl.textContent = "আর " + toBengali(daysLeft) + " দিন";
+      nextRankLabelEl.textContent = t("nextRank");
+      nextRankNameEl.textContent = rankName(nextRank);
+      nextRankLeftEl.textContent = daysLeft(daysRemaining);
       nextRankBar.style.width = Math.round(rankFraction * 100) + "%";
 
       nextRankProgress.setAttribute(
@@ -390,20 +416,17 @@ import { initSos } from "./sos.js";
       );
       nextRankProgress.setAttribute(
         "aria-label",
-        nextRank.name + " পর্যন্ত অগ্রগতি"
+        t("rankProgressAria", { rank: rankName(nextRank) })
       );
     } else {
-      nextRankLabelEl.textContent = "সর্বোচ্চ র‍্যাঙ্ক";
-      nextRankNameEl.textContent = currentRank.name;
-      nextRankLeftEl.textContent = "শীর্ষে আছেন";
+      nextRankLabelEl.textContent = t("topRank");
+      nextRankNameEl.textContent = rankName(currentRank);
+      nextRankLeftEl.textContent = t("atTop");
       nextRankBar.style.width = "100%";
 
       nextRankProgress.setAttribute("aria-valuemax", "100");
       nextRankProgress.setAttribute("aria-valuenow", "100");
-      nextRankProgress.setAttribute(
-        "aria-label",
-        "সর্বোচ্চ র‍্যাঙ্কে পৌঁছেছেন"
-      );
+      nextRankProgress.setAttribute("aria-label", t("topRankAria"));
     }
 
     if (rankRing) {
@@ -412,7 +435,9 @@ import { initSos } from "./sos.js";
       );
     }
 
-    rankNameEl.textContent = currentRank.name;
+    rankNameEl.textContent = rankName(currentRank);
+
+    if (dayUnitEl) dayUnitEl.textContent = dayUnit(days);
 
     if (rankIconEl) {
       var rankIcon = iconMarkup(currentIndex);
@@ -424,16 +449,7 @@ import { initSos } from "./sos.js";
 
     dial.setAttribute(
       "aria-label",
-      "শুরু থেকে " +
-        toBengali(days) +
-        " দিন " +
-        toBengali(hours) +
-        " ঘণ্টা " +
-        toBengali(minutes) +
-        " মিনিট " +
-        toBengali(seconds) +
-        " সেকেন্ড, র‍্যাঙ্ক " +
-        currentRank.name
+      elapsedLabel(days, hours, minutes, seconds) + rankName(currentRank)
     );
   }
 
@@ -465,19 +481,24 @@ import { initSos } from "./sos.js";
       '<span class="stage__tag">' +
       tag +
       '</span><span class="stage__name">' +
-      rank.name +
+      rankName(rank) +
       '</span><span class="stage__meta">' +
-      toBengali(rank.days) +
-      " দিন</span>";
+      daysText(rank.days) +
+      "</span>";
   }
 
   function renderStages(index) {
-    setStage(stageEls.prev, index > 0 ? RANKS[index - 1] : null, "আগের", "done");
-    setStage(stageEls.current, RANKS[index], "এখন", "current");
+    setStage(
+      stageEls.prev,
+      index > 0 ? RANKS[index - 1] : null,
+      t("stagePrev"),
+      "done"
+    );
+    setStage(stageEls.current, RANKS[index], t("stageNow"), "current");
     setStage(
       stageEls.next,
       RANKS[index + 1] || null,
-      "পরের",
+      t("stageNext"),
       "locked"
     );
   }
@@ -500,7 +521,7 @@ import { initSos } from "./sos.js";
 
       if (state === "current") {
         meta.className = "step__meta step__meta--now";
-        meta.textContent = "এখন";
+        meta.textContent = t("now");
         return;
       }
 
@@ -508,17 +529,31 @@ import { initSos } from "./sos.js";
 
       if (state === "done") {
         meta.innerHTML =
-          '<span class="sr-only">আনলক</span>' +
+          '<span class="sr-only">' +
+          t("unlocked") +
+          "</span>" +
           CHECK_ICON +
-          toBengali(RANKS[i].days) +
-          " দিন";
+          daysText(RANKS[i].days);
       } else {
         meta.innerHTML =
-          '<span class="sr-only">লক</span>' +
+          '<span class="sr-only">' +
+          t("locked") +
+          "</span>" +
           LOCK_ICON +
-          toBengali(RANKS[i].days) +
-          " দিন";
+          daysText(RANKS[i].days);
       }
+    });
+  }
+
+  function renderStepNames() {
+    stepEls.forEach(function (element, index) {
+      var name = element.querySelector(".step__name");
+      var alt = element.querySelector(".step__en");
+      var rank = RANKS[index];
+
+      if (!rank) return;
+      if (name) name.textContent = rankName(rank);
+      if (alt) alt.textContent = rankAlt(rank);
     });
   }
 
@@ -534,7 +569,7 @@ import { initSos } from "./sos.js";
     });
 
     if (stepsCountEl) {
-      stepsCountEl.textContent = toBengali(RANKS.length) + "টি";
+      stepsCountEl.textContent = t("stepsCount", { n: num(RANKS.length) });
     }
   }
 
@@ -545,11 +580,10 @@ import { initSos } from "./sos.js";
     var current = RANKS[index];
     var next = RANKS[index + 1] || null;
 
-    rankCardNameEl.textContent = current.name;
+    rankCardNameEl.textContent = rankName(current);
 
     if (rankCardEnEl) {
-      rankCardEnEl.textContent =
-        current.en + " · " + toBengali(current.days) + " দিন";
+      rankCardEnEl.textContent = rankAlt(current);
     }
 
     if (rankBadgeSvg) {
@@ -559,9 +593,13 @@ import { initSos } from "./sos.js";
     }
 
     if (next) {
-      rankProgressLabelEl.textContent = "পরের ধাপ — " + next.name;
-      rankProgressCountEl.textContent =
-        toBengali(days) + " / " + toBengali(next.days) + " দিন";
+      rankProgressLabelEl.textContent = t("nextStage", {
+        rank: rankName(next)
+      });
+      rankProgressCountEl.textContent = t("progressCount", {
+        a: num(days),
+        b: daysText(next.days)
+      });
       rankProgressBarEl.style.width =
         Math.round(Math.min(1, days / next.days) * 100) + "%";
 
@@ -573,35 +611,31 @@ import { initSos } from "./sos.js";
       );
       rankProgressEl.setAttribute(
         "aria-label",
-        next.name + " ধাপের অগ্রগতি"
+        t("stageProgressAria", { rank: rankName(next) })
       );
 
-      rankHintEl.textContent =
-        "আর " +
-        toBengali(next.days - days) +
-        " দিন, তারপর " +
-        next.name +
-        "।";
+      rankHintEl.textContent = t("daysThenRank", {
+        n: daysText(next.days - days),
+        rank: rankName(next)
+      });
     } else {
-      rankProgressLabelEl.textContent = "সর্বোচ্চ ধাপ";
-      rankProgressCountEl.textContent = toBengali(days) + " দিন";
+      rankProgressLabelEl.textContent = t("topStage");
+      rankProgressCountEl.textContent = daysText(days);
       rankProgressBarEl.style.width = "100%";
 
       rankProgressEl.setAttribute("aria-valuemin", "0");
       rankProgressEl.setAttribute("aria-valuemax", "100");
       rankProgressEl.setAttribute("aria-valuenow", "100");
-      rankProgressEl.setAttribute(
-        "aria-label",
-        "সর্বোচ্চ ধাপে পৌঁছেছেন"
-      );
+      rankProgressEl.setAttribute("aria-label", t("topStageAria"));
 
-      rankHintEl.textContent = "সর্বোচ্চ ধাপে আছেন — অভিনন্দন।";
+      rankHintEl.textContent = t("topStageHint");
     }
 
-    if (statDaysEl) statDaysEl.textContent = toBengali(days) + " দিন";
+    if (statDaysEl) statDaysEl.textContent = daysText(days);
 
     if (statStartEl) statStartEl.textContent = formatDate(startedAt, true);
 
+    renderStepNames();
     renderStages(index);
     renderSteps(index);
     renderSummary(index);
@@ -639,17 +673,17 @@ import { initSos } from "./sos.js";
         startedAt: run.startedAt,
         endedAt: run.endedAt,
         active: false,
-        reason: (run.note || "").trim() || RESET_REASONS[run.reason] || ""
+        reason: (run.note || "").trim() || reasonLabel(run.reason)
       });
     });
 
     return sessions;
   }
 
-  function durationText(days, active) {
-    if (days < 1) return active ? "আজ শুরু" : "১ দিনের কম";
+  function durationText(count, active) {
+    if (count < 1) return active ? t("startedToday") : t("underDay");
 
-    return toBengali(days) + " দিন";
+    return daysText(count);
   }
 
   function streakDates(session) {
@@ -661,15 +695,15 @@ import { initSos } from "./sos.js";
     var withYear = startYear !== thisYear || endYear !== thisYear;
 
     if (session.active) {
-      return "শুরু " + formatDate(session.startedAt, withYear);
+      return t("startedOn", {
+        date: formatDate(session.startedAt, withYear)
+      });
     }
 
-    return (
-      "শুরু " +
-      formatDate(session.startedAt, withYear) +
-      " · শেষ " +
-      formatDate(session.endedAt, withYear)
-    );
+    return t("startedEnded", {
+      start: formatDate(session.startedAt, withYear),
+      end: formatDate(session.endedAt, withYear)
+    });
   }
 
   function streakMarkup(session) {
@@ -678,11 +712,11 @@ import { initSos } from "./sos.js";
       (session.active ? " streak--active" : " streak--reset") +
       '">' +
       '<div class="streak__head">' +
-      '<span class="streak__no">স্ট্রিক ' +
-      toBengali(session.number) +
+      '<span class="streak__no">' +
+      t("streakNo", { n: num(session.number) }) +
       "</span>" +
       '<span class="streak__tag">' +
-      (session.active ? "সক্রিয়" : "রিসেট") +
+      (session.active ? t("active") : t("reset")) +
       "</span>" +
       "</div>" +
       '<p class="streak__days">' +
@@ -692,8 +726,8 @@ import { initSos } from "./sos.js";
       streakDates(session) +
       "</p>" +
       (session.reason
-        ? '<p class="streak__reason">কারণ — ' +
-          escapeHtml(session.reason) +
+        ? '<p class="streak__reason" data-i18n-skip>' +
+          escapeHtml(t("reason", { note: session.reason })) +
           "</p>"
         : "") +
       "</li>"
@@ -725,7 +759,7 @@ import { initSos } from "./sos.js";
     }
 
     if (longestStreakEl) {
-      longestStreakEl.textContent = toBengali(longest) + " দিন";
+      longestStreakEl.textContent = daysText(longest);
     }
 
     streaksEl.innerHTML = html;
@@ -733,9 +767,7 @@ import { initSos } from "./sos.js";
 
     if (historyEmptyTextEl) {
       historyEmptyTextEl.textContent =
-        historyFilter === "reset"
-          ? "এখনো কোনো রিসেট হয়নি"
-          : "এখনো কোনো হিস্টরি নেই";
+        historyFilter === "reset" ? t("noResets") : t("noHistory");
     }
 
     if (historyEmptyEl) historyEmptyEl.hidden = !!html;
@@ -782,8 +814,19 @@ import { initSos } from "./sos.js";
     if (toastEl) toastEl.hidden = true;
   }
 
-  function showToast() {
+  function showToast(title, text) {
     if (!toastEl) return;
+
+    var toastTitleEl = toastEl.querySelector(".toast__title");
+    var toastTextEl = toastEl.querySelector(".toast__text");
+
+    if (toastTitleEl) {
+      toastTitleEl.textContent = title || t("freshStartTitle");
+    }
+
+    if (toastTextEl) {
+      toastTextEl.textContent = text || t("freshStartText");
+    }
 
     hideToast();
     toastEl.hidden = false;
@@ -828,7 +871,7 @@ import { initSos } from "./sos.js";
           0,
           Math.floor((endedAt - startedAt) / DAY_MS)
         );
-        var rankName = RANKS[rankIndexForDays(days)].name;
+        var archivedRank = RANKS[rankIndexForDays(days)].name;
         var note = resetNote
           ? resetNote.value.trim().slice(0, 300)
           : "";
@@ -837,7 +880,7 @@ import { initSos } from "./sos.js";
           startedAt: startedAt,
           endedAt: endedAt,
           days: days,
-          rank: rankName,
+          rank: archivedRank,
           note: note
         });
         runs = runs.slice(0, MAX_RUNS);
@@ -1013,7 +1056,12 @@ import { initSos } from "./sos.js";
       chip.addEventListener("click", function () {
         if (!resetNote) return;
 
-        var word = chip.getAttribute("data-note-chip") || "";
+        /* Use the visible label so the inserted word follows the app
+           language; the attribute only covers older markup. */
+        var word =
+          (chip.textContent || "").trim() ||
+          chip.getAttribute("data-note-chip") ||
+          "";
         var value = resetNote.value;
         var start = resetNote.selectionStart;
         var end = resetNote.selectionEnd;
@@ -1072,6 +1120,26 @@ import { initSos } from "./sos.js";
   var offlineText = document.querySelector("[data-offline-text]");
   var offlineBadge = document.querySelector("[data-offline-badge]");
   var installPrompt = null;
+  var offlineState = "pending";
+
+  function updateOfflineCard() {
+    if (!offlineText) return;
+
+    if (offlineState === "ready") {
+      offlineText.textContent = t("offlineReady");
+      if (offlineBadge) offlineBadge.hidden = false;
+      return;
+    }
+
+    if (offlineState === "failed") {
+      offlineText.textContent = t("offlineFailed");
+      return;
+    }
+
+    if (offlineState === "insecure") {
+      offlineText.textContent = t("offlineNeedsHttp");
+    }
+  }
 
   function isStandaloneMode() {
     return (
@@ -1084,22 +1152,19 @@ import { initSos } from "./sos.js";
     if (!installText) return;
 
     if (isStandaloneMode()) {
-      installText.textContent =
-        "অ্যাপ ইনস্টল করা আছে — হোম স্ক্রিনের আইকন থেকেই খুলুন।";
+      installText.textContent = t("installStandalone");
       if (installButton) installButton.hidden = true;
       return;
     }
 
     if (installPrompt) {
-      installText.textContent =
-        "হোম স্ক্রিনে যোগ করলে অ্যাপের মতোই খোলে — ঠিকানা বার ছাড়া, ইন্টারনেট ছাড়াও।";
+      installText.textContent = t("installPrompt");
       if (installButton) installButton.hidden = false;
       return;
     }
 
     if (installButton) installButton.hidden = true;
-    installText.textContent =
-      "ব্রাউজারের মেনু থেকে “হোম স্ক্রিনে যোগ করুন” বা “Install app” বেছে নিন।";
+    installText.textContent = t("installManual");
   }
 
   window.addEventListener("beforeinstallprompt", function (event) {
@@ -1135,22 +1200,17 @@ import { initSos } from "./sos.js";
       navigator.serviceWorker
         .register("./sw.js")
         .then(function () {
-          if (offlineText) {
-            offlineText.textContent =
-              "অ্যাপের ফাইলগুলো এই ডিভাইসে জমা আছে — ইন্টারনেট ছাড়াও খুলবে।";
-          }
-          if (offlineBadge) offlineBadge.hidden = false;
+          offlineState = "ready";
+          updateOfflineCard();
         })
         .catch(function () {
-          if (offlineText) {
-            offlineText.textContent =
-              "এই ব্রাউজারে অফলাইন কপি চালু করা গেল না।";
-          }
+          offlineState = "failed";
+          updateOfflineCard();
         });
     });
-  } else if (offlineText) {
-    offlineText.textContent =
-      "অফলাইন কপি তখনই কাজ করে, যখন অ্যাপটি ওয়েব সার্ভার থেকে খোলা হয়।";
+  } else {
+    offlineState = "insecure";
+    updateOfflineCard();
   }
 
   /* ---------- Tap ripple --------------------------------------------------- */
@@ -1257,13 +1317,16 @@ import { initSos } from "./sos.js";
     document.querySelectorAll("[data-privacy-toggle]")
   );
 
+  var privacyOn = false;
+
   function setPrivacy(isOn) {
+    privacyOn = isOn;
     document.documentElement.setAttribute(
       "data-privacy",
       isOn ? "on" : "off"
     );
 
-    var label = isOn ? "স্ক্রিন দেখান" : "স্ক্রিন লুকান";
+    var label = isOn ? t("showScreen") : t("hideScreen");
 
     privacyButtons.forEach(function (button) {
       button.setAttribute("aria-pressed", String(isOn));
@@ -1286,4 +1349,319 @@ import { initSos } from "./sos.js";
   });
 
   setPrivacy(false);
+
+  /* ---------- Start time --------------------------------------------------- */
+
+  var startSummaryEl = document.querySelector("[data-start-summary]");
+  var startDialog = document.getElementById("start-dialog");
+  var startInput = document.getElementById("start-input");
+  var startErrorEl = document.querySelector("[data-start-error]");
+  var startForm = document.getElementById("start-form");
+  var editStartButtons = Array.prototype.slice.call(
+    document.querySelectorAll("[data-edit-start]")
+  );
+  var startTrigger = null;
+  var pendingStart = 0;
+  var MIN_START = new Date(2000, 0, 1).getTime();
+
+  function padClock(value) {
+    return num(pad2(value));
+  }
+
+  function formatClock(timestamp) {
+    var date = new Date(timestamp);
+
+    return padClock(date.getHours()) + ":" + padClock(date.getMinutes());
+  }
+
+  function formatDateTime(timestamp) {
+    return formatDate(timestamp, true) + ", " + formatClock(timestamp);
+  }
+
+  function toDateTimeLocal(timestamp) {
+    var date = new Date(timestamp);
+
+    return (
+      date.getFullYear() +
+      "-" +
+      pad2(date.getMonth() + 1) +
+      "-" +
+      pad2(date.getDate()) +
+      "T" +
+      pad2(date.getHours()) +
+      ":" +
+      pad2(date.getMinutes())
+    );
+  }
+
+  function earliestStart() {
+    return runs.length ? Math.max(MIN_START, runs[0].endedAt) : MIN_START;
+  }
+
+  function updateStartSummary() {
+    if (!startSummaryEl) return;
+
+    startSummaryEl.textContent = t("startedOn", {
+      date: formatDateTime(startedAt)
+    });
+  }
+
+  function showStartError(message) {
+    if (!startErrorEl) return;
+
+    startErrorEl.textContent = message || "";
+    startErrorEl.hidden = !message;
+
+    if (startInput) {
+      if (message) {
+        startInput.setAttribute("aria-invalid", "true");
+      } else {
+        startInput.removeAttribute("aria-invalid");
+      }
+    }
+  }
+
+  function openStartDialog(trigger) {
+    if (!startDialog || !startInput) return;
+
+    var now = Date.now();
+    var earliest = earliestStart();
+    var value = Math.min(now, Math.max(earliest, startedAt));
+
+    startTrigger = trigger || null;
+    pendingStart = 0;
+    startDialog.returnValue = "";
+    showStartError("");
+
+    startInput.min = toDateTimeLocal(earliest);
+    startInput.max = toDateTimeLocal(now);
+    startInput.value = toDateTimeLocal(value);
+
+    if (typeof startDialog.showModal === "function") {
+      startDialog.showModal();
+    } else {
+      startDialog.setAttribute("open", "");
+    }
+
+    var body = startDialog.querySelector(".confirm__body");
+
+    if (body) {
+      try {
+        body.focus({ preventScroll: true });
+      } catch (error) {
+        body.focus();
+      }
+    }
+  }
+
+  if (startForm && startDialog) {
+    startForm.addEventListener("submit", function (event) {
+      var submitter = event.submitter;
+
+      if (submitter && submitter.value === "cancel") return;
+
+      var raw = startInput ? startInput.value : "";
+
+      if (!raw) {
+        event.preventDefault();
+        showStartError(t("startPick"));
+        return;
+      }
+
+      var chosen = new Date(raw).getTime();
+      var now = Date.now();
+
+      if (!isFinite(chosen)) {
+        event.preventDefault();
+        showStartError(t("startInvalid"));
+        return;
+      }
+
+      if (chosen > now) {
+        event.preventDefault();
+        showStartError(t("startFuture"));
+        return;
+      }
+
+      if (chosen < MIN_START) {
+        event.preventDefault();
+        showStartError(t("startTooOld"));
+        return;
+      }
+
+      if (chosen < earliestStart()) {
+        event.preventDefault();
+        showStartError(t("startBeforeReset"));
+        return;
+      }
+
+      pendingStart = chosen;
+      startDialog.returnValue = "save";
+    });
+
+    startDialog.addEventListener("close", function () {
+      if (startDialog.returnValue === "save" && pendingStart) {
+        startedAt = pendingStart;
+        saveStartedAt(startedAt);
+        lastRenderedDay = null;
+        renderAll(true);
+        updateStartSummary();
+        showToast(t("startUpdatedTitle"), t("startUpdatedText"));
+      }
+
+      pendingStart = 0;
+
+      if (startTrigger && startTrigger.focus) {
+        try {
+          startTrigger.focus({ preventScroll: true });
+        } catch (error) {
+          startTrigger.focus();
+        }
+      }
+
+      startTrigger = null;
+    });
+  }
+
+  if (startInput) {
+    startInput.addEventListener("input", function () {
+      if (startErrorEl && !startErrorEl.hidden) showStartError("");
+    });
+  }
+
+  editStartButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      openStartDialog(button);
+    });
+  });
+
+  updateStartSummary();
+
+  /* ---------- Theme -------------------------------------------------------- */
+
+  var THEME_KEY = "sthir:theme";
+  var THEME_BG_LIGHT = "#f3f0e8";
+  var THEME_BG_DARK = "#121715";
+  var themeButtons = Array.prototype.slice.call(
+    document.querySelectorAll("[data-theme-choice]")
+  );
+  var themeMedia = window.matchMedia("(prefers-color-scheme: dark)");
+  var themeChoice = "system";
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+  try {
+    var storedTheme = window.localStorage.getItem(THEME_KEY);
+
+    if (
+      storedTheme === "light" ||
+      storedTheme === "dark" ||
+      storedTheme === "system"
+    ) {
+      themeChoice = storedTheme;
+    }
+  } catch (error) {
+    themeChoice = "system";
+  }
+
+  function resolvedTheme(choice) {
+    if (choice === "dark") return "dark";
+    if (choice === "light") return "light";
+
+    return themeMedia.matches ? "dark" : "light";
+  }
+
+  function updateThemeButtons() {
+    themeButtons.forEach(function (button) {
+      button.setAttribute(
+        "aria-pressed",
+        button.getAttribute("data-theme-choice") === themeChoice
+          ? "true"
+          : "false"
+      );
+    });
+  }
+
+  function applyTheme(choice, persist) {
+    themeChoice = choice;
+
+    var resolved = resolvedTheme(choice);
+
+    document.documentElement.setAttribute("data-theme", resolved);
+    updateThemeButtons();
+
+    if (themeMeta) {
+      themeMeta.setAttribute(
+        "content",
+        resolved === "dark" ? THEME_BG_DARK : THEME_BG_LIGHT
+      );
+    }
+
+    if (!persist) return;
+
+    try {
+      window.localStorage.setItem(THEME_KEY, choice);
+    } catch (error) {
+      /* Private mode: the choice stays for this session. */
+    }
+  }
+
+  themeButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      applyTheme(button.getAttribute("data-theme-choice"), true);
+    });
+  });
+
+  function onSystemThemeChange() {
+    if (themeChoice === "system") applyTheme("system", false);
+  }
+
+  if (typeof themeMedia.addEventListener === "function") {
+    themeMedia.addEventListener("change", onSystemThemeChange);
+  } else if (typeof themeMedia.addListener === "function") {
+    themeMedia.addListener(onSystemThemeChange);
+  }
+
+  applyTheme(themeChoice, false);
+
+  /* ---------- Language ---------------------------------------------------- */
+
+  var langButtons = Array.prototype.slice.call(
+    document.querySelectorAll("[data-lang-choice]")
+  );
+
+  function updateLangButtons() {
+    langButtons.forEach(function (button) {
+      button.setAttribute(
+        "aria-pressed",
+        button.getAttribute("data-lang-choice") === getLang()
+          ? "true"
+          : "false"
+      );
+    });
+  }
+
+  function changeLanguage(next) {
+    if (next !== "bn" && next !== "en") return;
+    if (next === getLang()) return;
+
+    setLang(next);
+    document.title = t("appTitle");
+    updateLangButtons();
+    updateStartSummary();
+    updateInstallCard();
+    updateOfflineCard();
+    setPrivacy(privacyOn);
+    hideToast();
+    lastRenderedDay = null;
+    renderAll(true);
+  }
+
+  langButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      changeLanguage(button.getAttribute("data-lang-choice"));
+    });
+  });
+
+  document.title = t("appTitle");
+  updateLangButtons();
 })();

@@ -19,6 +19,30 @@
 
   <link rel="stylesheet" href="fonts/anek-bangla.css" />
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- Resolve the theme before first paint so a dark screen never flashes
+       cream. app.js owns the setting; this only mirrors it. -->
+  <script>
+    (function () {
+      var choice = "system";
+
+      try {
+        choice = window.localStorage.getItem("sthir:theme") || "system";
+      } catch (error) {
+        choice = "system";
+      }
+
+      var dark =
+        choice === "dark" ||
+        (choice !== "light" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+      document.documentElement.setAttribute(
+        "data-theme",
+        dark ? "dark" : "light"
+      );
+    })();
+  </script>
 </head>
 <body>
   <svg class="svg-defs" aria-hidden="true" focusable="false">
@@ -185,7 +209,7 @@
 
             <div class="dial__face" aria-hidden="true">
               <p class="dial__label">চলমান স্ট্রিক</p>
-              <p class="dial__days"><span data-days>০</span><span class="dial__unit">দিন</span></p>
+              <p class="dial__days"><span data-days>০</span><span class="dial__unit" data-day-unit>দিন</span></p>
               <p class="dial__rank">
                 <span class="dial__rankicon" data-rank-icon aria-hidden="true"></span>
                 <span data-rank-name>নবীন</span>
@@ -653,6 +677,39 @@
           <p class="page__sub">ইনস্টল, অফলাইন ও ডেটা — সব এক জায়গায়।</p>
         </header>
 
+        <section class="setting-card" aria-labelledby="start-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="start-title">শুরুর সময়</h2>
+            <p class="setting-card__text" data-start-summary>শুরু আজ</p>
+          </div>
+          <button class="btn btn--ghost setting-card__action" type="button" data-edit-start aria-haspopup="dialog">
+            বদলান
+          </button>
+        </section>
+
+        <section class="setting-card" aria-labelledby="lang-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="lang-title">ভাষা</h2>
+            <p class="setting-card__text">অ্যাপের ভাষা বদলান।</p>
+          </div>
+          <div class="segment" role="group" aria-label="ভাষা">
+            <button class="segment__btn" type="button" data-lang-choice="bn" aria-pressed="true">বাংলা</button>
+            <button class="segment__btn" type="button" data-lang-choice="en" aria-pressed="false">English</button>
+          </div>
+        </section>
+
+        <section class="setting-card" aria-labelledby="theme-title">
+          <div class="setting-card__body">
+            <h2 class="setting-card__title" id="theme-title">থিম</h2>
+            <p class="setting-card__text">আলো ও অন্ধকার মোড।</p>
+          </div>
+          <div class="segment" role="group" aria-label="থিম">
+            <button class="segment__btn" type="button" data-theme-choice="system" aria-pressed="true">সিস্টেম</button>
+            <button class="segment__btn" type="button" data-theme-choice="light" aria-pressed="false">লাইট</button>
+            <button class="segment__btn" type="button" data-theme-choice="dark" aria-pressed="false">ডার্ক</button>
+          </div>
+        </section>
+
         <section class="setting-card" aria-labelledby="install-title">
           <div class="setting-card__body">
             <h2 class="setting-card__title" id="install-title">ফোনে ইনস্টল করুন</h2>
@@ -923,6 +980,31 @@
       <div class="confirm__actions">
         <button class="btn btn--ghost" type="submit" value="cancel">বাতিল</button>
         <button class="btn btn--solid" type="submit" value="reset" data-confirm-reset>রিসেট করে শুরু করুন</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog
+    class="confirm"
+    id="start-dialog"
+    aria-labelledby="start-dialog-title"
+    aria-describedby="start-dialog-text"
+  >
+    <form method="dialog" class="confirm__body" id="start-form" tabindex="-1" novalidate>
+      <h2 class="confirm__title" id="start-dialog-title">শুরুর সময় বদলান</h2>
+      <p class="confirm__text" id="start-dialog-text">
+        যেদিন থেকে হিসাব শুরু হবে, সেই তারিখ ও সময় বেছে নিন।
+      </p>
+
+      <div class="field">
+        <label class="field__label" for="start-input">তারিখ ও সময়</label>
+        <input class="field__input" id="start-input" name="start" type="datetime-local" aria-describedby="start-error" required />
+        <p class="field__error" id="start-error" data-start-error role="alert" hidden></p>
+      </div>
+
+      <div class="confirm__actions">
+        <button class="btn btn--ghost" type="submit" value="cancel">বাতিল</button>
+        <button class="btn btn--solid" type="submit" value="save">সংরক্ষণ করুন</button>
       </div>
     </form>
   </dialog>

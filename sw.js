@@ -8,7 +8,7 @@
 
 "use strict";
 
-var CACHE_VERSION = "v13";
+var CACHE_VERSION = "v14";
 var SHELL_CACHE = "sthir-shell-" + CACHE_VERSION;
 
 var SHELL = [
@@ -16,6 +16,7 @@ var SHELL = [
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./i18n.js",
   "./sos.js",
   "./manifest.webmanifest",
   "./fonts/anek-bangla.css",

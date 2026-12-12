@@ -8,6 +8,8 @@
 
 "use strict";
 
+import { t, num } from "./i18n.js";
+
 export function initSos(helpers) {
   var toBengali = helpers.toBengali;
   var pad2 = helpers.pad2;
@@ -59,18 +61,12 @@ export function initSos(helpers) {
   );
 
   var SOS_BREATH = [
-    { label: "শ্বাস নিন", seconds: 4, scale: 1 },
-    { label: "ধরে রাখুন", seconds: 4, scale: 1 },
-    { label: "ছাড়ুন", seconds: 6, scale: 0.72 }
+    { key: "breatheIn", seconds: 4, scale: 1 },
+    { key: "hold", seconds: 4, scale: 1 },
+    { key: "breatheOut", seconds: 6, scale: 0.72 }
   ];
 
-  var SOS_GROUND = [
-    "৫টি জিনিস দেখুন",
-    "৪টি জিনিস স্পর্শ করুন",
-    "৩টি শব্দ শুনুন",
-    "২টি গন্ধ খুঁজুন",
-    "১টি স্বাদ মনে করুন"
-  ];
+  var SOS_GROUND = ["ground1", "ground2", "ground3", "ground4", "ground5"];
 
   function sosClearTimers() {
     sosTimers.forEach(function (id) {
@@ -99,16 +95,16 @@ export function initSos(helpers) {
 
     breatheCircle.style.transition = "none";
     breatheCircle.style.transform = "scale(0.72)";
-    breatheLabel.textContent = "প্রস্তুত";
+    breatheLabel.textContent = t("ready");
     breatheCount.textContent = "";
-    breatheRound.textContent = "৩ রাউন্ড · ৪২ সেকেন্ড";
+    breatheRound.textContent = t("roundPlan");
   }
 
   function prepareBreathe() {
     breathStarted = false;
     resetBreatheVisual();
 
-    if (sosNextBtn) sosNextBtn.textContent = "শ্বাস শুরু করুন";
+    if (sosNextBtn) sosNextBtn.textContent = t("startBreath");
   }
 
   function beginBreathing() {
@@ -116,12 +112,12 @@ export function initSos(helpers) {
     var round = 1;
     var left = SOS_BREATH[0].seconds;
 
-    breatheRound.textContent = "রাউন্ড ১ / ৩";
+    breatheRound.textContent = t("round", { n: num(1) });
 
     function paintPhase() {
       var current = SOS_BREATH[phase];
 
-      breatheLabel.textContent = current.label;
+      breatheLabel.textContent = t(current.key);
       breatheCount.textContent = toBengali(current.seconds);
 
       if (sosReduceMotion.matches) return;
@@ -147,13 +143,13 @@ export function initSos(helpers) {
 
         if (round > 3) {
           window.clearInterval(id);
-          breatheLabel.textContent = "হয়ে গেছে";
+          breatheLabel.textContent = t("doneBreath");
           breatheCount.textContent = "";
-          breatheRound.textContent = "৩ রাউন্ড শেষ";
+          breatheRound.textContent = t("roundsDone");
           return;
         }
 
-        breatheRound.textContent = "রাউন্ড " + toBengali(round) + " / ৩";
+        breatheRound.textContent = t("round", { n: num(round) });
       }
 
       left = SOS_BREATH[phase].seconds;
@@ -167,10 +163,10 @@ export function initSos(helpers) {
     if (!breatheCircle || breathStarted) return;
 
     breathStarted = true;
-    sosNextBtn.textContent = "পরের ধাপ";
-    breatheLabel.textContent = "প্রস্তুত হোন";
-    breatheCount.textContent = "৩";
-    breatheRound.textContent = "শ্বাস শুরু হচ্ছে";
+    sosNextBtn.textContent = t("nextStep");
+    breatheLabel.textContent = t("readyLead");
+    breatheCount.textContent = num(3);
+    breatheRound.textContent = t("breathStarting");
 
     var lead = 3;
 
@@ -195,7 +191,7 @@ export function initSos(helpers) {
     var left = 60;
 
     sosTimerEl.classList.remove("is-done");
-    sosTimerNote.textContent = "বাকি সময়";
+    sosTimerNote.textContent = t("timeLeft");
 
     function paint() {
       sosTimerEl.textContent =
@@ -214,7 +210,7 @@ export function initSos(helpers) {
 
       window.clearInterval(id);
       sosTimerEl.classList.add("is-done");
-      sosTimerNote.textContent = "সময় শেষ";
+      sosTimerNote.textContent = t("timeUp");
     }, 1000);
 
     sosTimers.push(id);
@@ -225,7 +221,7 @@ export function initSos(helpers) {
 
     if (!sosReciteCountEl) return;
 
-    sosReciteCountEl.textContent = "০ / ৩";
+    sosReciteCountEl.textContent = t("reciteCount", { n: num(0) });
     sosReciteBtn.classList.remove("is-done");
   }
 
@@ -237,8 +233,8 @@ export function initSos(helpers) {
 
     function showPrompt(resetBar) {
       groundNumEl.textContent = toBengali(5 - index);
-      groundTextEl.textContent = SOS_GROUND[index];
-      groundMetaEl.textContent = toBengali(index + 1) + " / ৫";
+      groundTextEl.textContent = t(SOS_GROUND[index]);
+      groundMetaEl.textContent = t("stepOf", { n: num(index + 1) });
 
       if (!resetBar) return;
 
@@ -261,8 +257,8 @@ export function initSos(helpers) {
       if (index >= SOS_GROUND.length) {
         window.clearInterval(id);
         groundNumEl.textContent = "✓";
-        groundTextEl.textContent = "পাঁচটি ধাপ শেষ";
-        groundMetaEl.textContent = "শেষ";
+        groundTextEl.textContent = t("groundDone");
+        groundMetaEl.textContent = t("done");
         groundBarEl.style.width = "100%";
         return;
       }
@@ -287,10 +283,11 @@ export function initSos(helpers) {
     sosRunEl.hidden = false;
     sosEndEl.hidden = true;
 
-    sosNextBtn.textContent = step === SOS_TOTAL ? "শেষ করুন" : "পরের ধাপ";
+    sosNextBtn.textContent =
+      step === SOS_TOTAL ? t("finish") : t("nextStep");
 
     paintSosDots(step);
-    sosStatusEl.textContent = "ধাপ " + toBengali(step) + " / ৫";
+    sosStatusEl.textContent = t("stepStatus", { n: num(step) });
 
     var heading = document.querySelector(
       '[data-sos-step="' + step + '"] .sos-step__title'
@@ -335,15 +332,16 @@ export function initSos(helpers) {
     resetRecite();
 
     if (sosTimerEl) {
-      sosTimerEl.textContent = "০১:০০";
+      sosTimerEl.textContent =
+        toBengali(pad2(1)) + ":" + toBengali(pad2(0));
       sosTimerEl.classList.remove("is-done");
-      sosTimerNote.textContent = "বাকি সময়";
+      sosTimerNote.textContent = t("timeLeft");
     }
 
     if (groundNumEl) {
-      groundNumEl.textContent = "৫";
-      groundTextEl.textContent = SOS_GROUND[0];
-      groundMetaEl.textContent = "১ / ৫";
+      groundNumEl.textContent = num(5);
+      groundTextEl.textContent = t(SOS_GROUND[0]);
+      groundMetaEl.textContent = t("stepOf", { n: num(1) });
       groundBarEl.style.width = "0%";
     }
 
@@ -364,7 +362,7 @@ export function initSos(helpers) {
     sosEndEl.hidden = true;
     sosIntroEl.hidden = false;
 
-    sosNextBtn.textContent = "পরের ধাপ";
+    sosNextBtn.textContent = t("nextStep");
     paintSosDots(0);
     resetSosVisuals();
   }
@@ -401,7 +399,9 @@ export function initSos(helpers) {
     if (sosReciteCount >= 3) return;
 
     sosReciteCount += 1;
-    sosReciteCountEl.textContent = toBengali(sosReciteCount) + " / ৩";
+    sosReciteCountEl.textContent = t("reciteCount", {
+      n: num(sosReciteCount)
+    });
 
     if (sosReciteCount === 3) {
       sosReciteBtn.classList.add("is-done");

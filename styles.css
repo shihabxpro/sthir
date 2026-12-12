@@ -20,11 +20,79 @@
   --line: rgba(31, 43, 40, 0.12);
   --line-soft: rgba(31, 43, 40, 0.08);
   --shadow-sm: 0 1px 2px rgba(31, 43, 40, 0.06);
+  --shadow-lg: 0 24px 60px -30px rgba(31, 43, 40, 0.6);
+
+  --on-accent: #fdfbf6;
+  --hover: rgba(31, 43, 40, 0.05);
+  --accent-faint: rgba(47, 111, 98, 0.06);
+  --accent-faint-strong: rgba(47, 111, 98, 0.16);
+  --accent-hover: rgba(47, 111, 98, 0.17);
+  --track: rgba(31, 43, 40, 0.09);
+  --track-soft: rgba(31, 43, 40, 0.08);
+  --backdrop: rgba(31, 43, 40, 0.38);
+  --tabbar: rgba(251, 249, 244, 0.94);
+  --sidebar: rgba(251, 249, 244, 0.55);
+  --surface-translucent: rgba(251, 249, 244, 0.55);
+
+  --danger: #a9564d;
+  --danger-strong: #c98f85;
+  --danger-line: #d9aaa1;
+  --danger-wash: rgba(169, 86, 77, 0.07);
+  --danger-wash-strong: rgba(169, 86, 77, 0.13);
+
+  --status-ok: #3f7a5c;
+  --status-ok-line: rgba(63, 122, 92, 0.4);
+  --status-bad: #a2533f;
 
   --font: "Anek Bangla", "Noto Sans Bengali", system-ui, -apple-system,
     "Segoe UI", sans-serif;
 
   --topbar-h: 60px;
+}
+
+/* Dark theme: same warm restraint, lower light. Buttons invert because the
+   accent becomes the lighter surface; --on-accent keeps their text dark. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #121715;
+  --surface: #1a211e;
+  --surface-raised: #222b27;
+
+  --ink: #e7ece9;
+  --muted: #a3b4ad;
+
+  --accent: #7cbfa9;
+  --accent-ink: #9fd3c1;
+  --accent-wash: rgba(124, 191, 169, 0.13);
+  --accent-line: rgba(124, 191, 169, 0.32);
+
+  --line: rgba(231, 236, 233, 0.15);
+  --line-soft: rgba(231, 236, 233, 0.09);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+
+  --on-accent: #0f1613;
+  --hover: rgba(231, 236, 233, 0.06);
+  --accent-faint: rgba(124, 191, 169, 0.08);
+  --accent-faint-strong: rgba(124, 191, 169, 0.2);
+  --accent-hover: rgba(124, 191, 169, 0.2);
+  --track: rgba(231, 236, 233, 0.14);
+  --track-soft: rgba(231, 236, 233, 0.1);
+  --backdrop: rgba(0, 0, 0, 0.64);
+  --tabbar: rgba(20, 26, 23, 0.94);
+  --sidebar: rgba(26, 33, 30, 0.6);
+  --surface-translucent: rgba(26, 33, 30, 0.55);
+
+  --danger: #dda093;
+  --danger-strong: #e8b7ad;
+  --danger-line: rgba(221, 160, 147, 0.44);
+  --danger-wash: rgba(221, 160, 147, 0.1);
+  --danger-wash-strong: rgba(221, 160, 147, 0.18);
+
+  --status-ok: #87c7a2;
+  --status-ok-line: rgba(135, 199, 162, 0.4);
+  --status-bad: #dda093;
 }
 
 *,
@@ -97,7 +165,7 @@ button:focus-visible {
   padding: 10px 16px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fdfbf6;
+  color: var(--on-accent);
   font-size: 0.9rem;
   font-weight: 500;
   text-decoration: none;
@@ -118,7 +186,7 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(243, 240, 232, 0.8);
+  background: var(--bg);
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
@@ -163,7 +231,7 @@ button:focus-visible {
   height: 30px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fdfbf6;
+  color: var(--on-accent);
   box-shadow: var(--shadow-sm), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
 }
 
@@ -223,7 +291,7 @@ button:focus-visible {
 }
 
 .pillbtn:hover {
-  background: rgba(47, 111, 98, 0.17);
+  background: var(--accent-hover);
   border-color: var(--accent);
 }
 
@@ -319,11 +387,11 @@ html[data-privacy="on"] .main {
   bottom: 0;
   left: 0;
   z-index: 60;
-  background: rgba(251, 249, 244, 0.94);
+  background: var(--tabbar);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   backdrop-filter: blur(16px) saturate(140%);
   border-top: 1px solid var(--line-soft);
-  box-shadow: 0 -10px 30px -24px rgba(31, 43, 40, 0.5);
+  box-shadow: 0 -10px 30px -24px var(--backdrop);
   padding-top: 6px;
   padding-right: max(8px, env(safe-area-inset-right));
   padding-bottom: calc(6px + env(safe-area-inset-bottom));
@@ -368,7 +436,7 @@ html[data-privacy="on"] .main {
 }
 
 .navitem:hover {
-  background: rgba(47, 111, 98, 0.06);
+  background: var(--accent-faint);
   color: var(--accent-ink);
 }
 
@@ -404,7 +472,7 @@ html[data-privacy="on"] .main {
     height: 100dvh;
     padding: 20px 14px;
     border-right: 1px solid var(--line-soft);
-    background: rgba(251, 249, 244, 0.55);
+    background: var(--sidebar);
   }
 
   .sidebar__brand {
@@ -526,7 +594,7 @@ html[data-privacy="on"] .main {
 }
 
 .dial__sec {
-  fill: rgba(47, 111, 98, 0.16);
+  fill: var(--accent-faint-strong);
   transition: fill 0.18s linear;
 }
 
@@ -644,7 +712,7 @@ html[data-privacy="on"] .main {
   height: 6px;
   margin-top: 8px;
   border-radius: 999px;
-  background: rgba(31, 43, 40, 0.09);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -699,10 +767,10 @@ html[data-privacy="on"] .main {
   gap: 8px;
   min-height: 46px;
   padding: 0 26px;
-  border: 1px solid #d9aaa1;
+  border: 1px solid var(--danger-line);
   border-radius: 999px;
-  background: rgba(169, 86, 77, 0.07);
-  color: #a9564d;
+  background: var(--danger-wash);
+  color: var(--danger);
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 500;
@@ -717,8 +785,8 @@ html[data-privacy="on"] .main {
 }
 
 .resetbtn:hover {
-  background: rgba(169, 86, 77, 0.13);
-  border-color: #c98f85;
+  background: var(--danger-wash-strong);
+  border-color: var(--danger-strong);
 }
 
 /* Reset confirmation */
@@ -743,7 +811,7 @@ html[data-privacy="on"] .main {
 }
 
 .confirm::backdrop {
-  background: rgba(31, 43, 40, 0.38);
+  background: var(--backdrop);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
@@ -759,7 +827,7 @@ html[data-privacy="on"] .main {
   border: 1px solid var(--line);
   border-radius: 18px;
   background: var(--surface);
-  box-shadow: 0 24px 60px -30px rgba(31, 43, 40, 0.6);
+  box-shadow: var(--shadow-lg);
 }
 
 /* The page behind the modal never scrolls; the dialog body is the only
@@ -826,6 +894,13 @@ html[data-dialog-open="true"] body {
 .field__input::placeholder {
   color: var(--muted);
   opacity: 0.8;
+}
+
+.field__error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 0.78rem;
+  line-height: 1.45;
 }
 
 .field__input:focus-visible {
@@ -954,13 +1029,13 @@ html[data-dialog-open="true"] body {
 }
 
 .btn--ghost:hover {
-  background: rgba(31, 43, 40, 0.05);
+  background: var(--hover);
 }
 
 .btn--solid {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fdfbf6;
+  color: var(--on-accent);
 }
 
 .btn--solid:hover {
@@ -984,7 +1059,7 @@ html[data-dialog-open="true"] body {
   border: 1px solid var(--accent-line);
   border-radius: 16px;
   background: var(--surface-raised);
-  box-shadow: 0 18px 50px -22px rgba(31, 43, 40, 0.55);
+  box-shadow: var(--shadow-lg);
   animation: toast-in 0.28s ease-out;
 }
 
@@ -1008,7 +1083,7 @@ html[data-dialog-open="true"] body {
   height: 30px;
   border-radius: 50%;
   background: var(--accent);
-  color: #fdfbf6;
+  color: var(--on-accent);
 }
 
 .toast__icon svg {
@@ -1052,7 +1127,7 @@ html[data-dialog-open="true"] body {
 }
 
 .toast__close:hover {
-  background: rgba(31, 43, 40, 0.06);
+  background: var(--hover);
   color: var(--ink);
 }
 
@@ -1166,7 +1241,7 @@ html[data-dialog-open="true"] body {
   height: 8px;
   margin-top: 8px;
   border-radius: 999px;
-  background: rgba(31, 43, 40, 0.09);
+  background: var(--track);
   overflow: hidden;
 }
 
@@ -1243,7 +1318,7 @@ html[data-dialog-open="true"] body {
 }
 
 .stage--done {
-  background: rgba(251, 249, 244, 0.55);
+  background: var(--surface-translucent);
 }
 
 .stage__tag {
@@ -1363,14 +1438,14 @@ html[data-dialog-open="true"] body {
 .step--done .step__icon {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fdfbf6;
+  color: var(--on-accent);
 }
 
 .step--current .step__icon {
   border-color: var(--accent);
   background: var(--surface);
   color: var(--accent-ink);
-  box-shadow: 0 0 0 4px rgba(47, 111, 98, 0.12);
+  box-shadow: 0 0 0 4px var(--accent-wash);
 }
 
 .step--locked .step__icon {
@@ -1570,7 +1645,7 @@ html[data-dialog-open="true"] body {
 }
 
 .streak--active {
-  border-color: rgba(63, 122, 92, 0.4);
+  border-color: var(--status-ok-line);
 }
 
 .streak__head {
@@ -1607,11 +1682,11 @@ html[data-dialog-open="true"] body {
 }
 
 .streak--active .streak__tag {
-  color: #3f7a5c;
+  color: var(--status-ok);
 }
 
 .streak--reset .streak__tag {
-  color: #a2533f;
+  color: var(--status-bad);
 }
 
 .streak__days {
@@ -1668,7 +1743,7 @@ html[data-dialog-open="true"] body {
   padding: 12px 14px;
   border-left: 3px solid var(--accent-line);
   border-radius: 0 12px 12px 0;
-  background: rgba(47, 111, 98, 0.05);
+  background: var(--accent-faint);
   color: var(--muted);
   font-size: 0.86rem;
 }
@@ -1808,6 +1883,43 @@ html[data-dialog-open="true"] body {
   align-self: center;
 }
 
+/* Segmented choice: one pressed option, not a row of loose pills. */
+.segment {
+  display: flex;
+  flex: none;
+  align-self: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.segment__btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.82rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.segment__btn:hover {
+  color: var(--ink);
+}
+
+.segment__btn[aria-pressed="true"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
 .setting-badge {
   display: inline-flex;
   align-items: center;
@@ -1829,6 +1941,14 @@ html[data-dialog-open="true"] body {
 
   .setting-card__action {
     width: 100%;
+  }
+
+  .segment {
+    width: 100%;
+  }
+
+  .segment__btn {
+    flex: 1;
   }
 }
 
@@ -1966,7 +2086,7 @@ body[data-sos] .main {
 }
 
 .sos__exit:hover {
-  background: rgba(31, 43, 40, 0.05);
+  background: var(--hover);
   color: var(--ink);
 }
 
@@ -2033,8 +2153,8 @@ body[data-sos] .main {
   border-radius: 50%;
   background: radial-gradient(
     circle at 50% 38%,
-    rgba(47, 111, 98, 0.17),
-    rgba(47, 111, 98, 0.06)
+    var(--accent-hover),
+    var(--accent-faint)
   );
   transform: scale(0.72);
   will-change: transform;
@@ -2193,7 +2313,7 @@ body[data-sos] .main {
   height: 3px;
   margin-top: 16px;
   border-radius: 999px;
-  background: rgba(31, 43, 40, 0.08);
+  background: var(--track-soft);
   overflow: hidden;
 }
 
@@ -2268,7 +2388,7 @@ body[data-sos] .main {
   background: linear-gradient(
     to top,
     var(--bg) 62%,
-    rgba(243, 240, 232, 0)
+    transparent
   );
 }
 
