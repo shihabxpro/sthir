@@ -21,7 +21,8 @@ import {
   rankAlt,
   monthName,
   elapsedLabel,
-  streakCount
+  streakCount,
+  quoteOfDay
 } from "./i18n.js";
 
 (function () {
@@ -318,6 +319,7 @@ import {
   var historyEmptyEl = document.querySelector("[data-history-empty]");
   var historyEmptyTextEl = document.querySelector("[data-history-empty-text]");
 
+  var quoteTextEl = document.querySelector("[data-quote-text]");
   var clearButton = document.querySelector("[data-clear-history]");
   var clearDialog = document.getElementById("clear-dialog");
   var clearActionsEl = document.querySelector("[data-history-actions]");
@@ -781,6 +783,21 @@ import {
     if (historyEmptyEl) historyEmptyEl.hidden = !!html;
   }
 
+  var lastQuoteKey = "";
+
+  function renderQuote(force) {
+    if (!quoteTextEl) return;
+
+    var today = new Date();
+    var key =
+      today.getFullYear() + "-" + today.getMonth() + "-" + today.getDate();
+
+    if (!force && key === lastQuoteKey) return;
+
+    lastQuoteKey = key;
+    quoteTextEl.textContent = quoteOfDay();
+  }
+
   /* The clear action sits at the bottom of the history page and only makes
      sense when there is an archive to clear. */
   function syncClearAction() {
@@ -1124,6 +1141,7 @@ import {
     var days = Math.floor(elapsed / DAY_SECONDS);
 
     renderHome(elapsed, days);
+    renderQuote(false);
 
     if (force || days !== lastRenderedDay) {
       lastRenderedDay = days;
@@ -1736,6 +1754,7 @@ import {
     setPrivacy(privacyOn);
     hideToast();
     syncClearAction();
+    renderQuote(true);
     lastRenderedDay = null;
     renderAll(true);
   }
