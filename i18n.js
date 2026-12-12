@@ -29,7 +29,7 @@ var STATIC_EN = {
   "আপনার স্ট্রিক": "Your streak",
   "চলমান স্ট্রিক": "Current streak",
   "আজকের কথা": "Today's line",
-  "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।": "Patience isn't standing still. It's choosing again, every day.",
+  "যে আনন্দ কয়েক মুহূর্তের, তার জন্য নিজের দীর্ঘমেয়াদি শান্তি বিসর্জন দিও না।": "Don't trade your long-term peace for a joy that lasts a few minutes.",
   "দিন": "days",
   "নবীন": "Beginner",
   "জাগরণ": "Awakening",
@@ -362,44 +362,48 @@ var lang = "bn";
 var textOriginals = new WeakMap();
 var attrOriginals = new WeakMap();
 
-/* One line a day under the home counter. Written for this app, so no
-   attribution is invented. Keep both languages short and plain. */
+/* One line a day under the home counter — written for this app, no invented
+   attribution. Direct, second person; short enough to stay one breath. */
 var QUOTES = [
   {
-    bn: "ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।",
-    en: "Patience isn't standing still. It's choosing again, every day."
+    bn: "যে আনন্দ কয়েক মুহূর্তের, তার জন্য নিজের দীর্ঘমেয়াদি শান্তি বিসর্জন দিও না।",
+    en: "Don't trade your long-term peace for a joy that lasts a few minutes."
   },
   {
-    bn: "যে মুহূর্তটা পেরিয়ে গেল, সেটাই আপনার নতুন অভ্যাস।",
-    en: "The moment you just passed is your new habit."
+    bn: "আজকের কয়েক মিনিটের ধৈর্য কাল তোমাকে নিজের ওপর গর্ব করার সুযোগ দিতে পারে।",
+    en: "A few minutes of patience today can give you a reason to be proud tomorrow."
   },
   {
-    bn: "শরীর ক্লান্ত হতে পারে; সিদ্ধান্ত নয়।",
-    en: "The body can tire. The decision doesn't have to."
+    bn: "তুমি দুর্বল নও — তুমি শুধু এমন এক অভ্যাসের সঙ্গে লড়ছ, যা তোমাকে বারবার নিজের কাছেই হারিয়ে দেয়।",
+    en: "You're not weak. You're fighting a habit that keeps making you lose to yourself."
   },
   {
-    bn: "এক দিন বাদ পড়া হার নয় — আবার শুরু করাই সবর।",
-    en: "A missed day isn't a loss. Starting again is sabr."
+    bn: "নিজের কাছে দেওয়া প্রতিশ্রুতি রক্ষা করাই আত্মসম্মানের প্রথম ধাপ।",
+    en: "Keeping the promise you made to yourself is the first step to self-respect."
   },
   {
-    bn: "উত্তেজনা ঢেউয়ের মতো — উঠবে, আবার নামবে।",
-    en: "An urge is a wave. It rises, and it falls."
+    bn: "সব ইচ্ছা পূরণ করতে হয় না — কিছু ইচ্ছাকে জয় করতে হয়।",
+    en: "Not every urge has to be fulfilled. Some have to be beaten."
   },
   {
-    bn: "নিজের সঙ্গে আস্তে কথা বলুন; এখানে তাড়াহুড়োর কিছু নেই।",
-    en: "Talk to yourself slowly. There's no hurry here."
+    bn: "তোমার ভবিষ্যৎ বদলাবে সেদিন, যেদিন তুমি মুহূর্তের ইচ্ছার চেয়ে নিজের সিদ্ধান্তকে বেশি গুরুত্ব দেবে।",
+    en: "Your future changes the day you value your decision more than the urge of the moment."
   },
   {
-    bn: "ছোট করে রাখা প্রতিশ্রুতিই সবচেয়ে টেকসই।",
-    en: "A small promise is the one that lasts."
+    bn: "একাকী মুহূর্তে নেওয়া সিদ্ধান্তই তোমার চরিত্র গড়ে দেয়।",
+    en: "The decisions you make when no one is watching are the ones that shape you."
   },
   {
-    bn: "আজকের অংশটা আজই সারুন — কাল নিজেকে ধন্যবাদ দেবেন।",
-    en: "Finish today's part today. Tomorrow, thank yourself."
+    bn: "একবার ‘না’ বললে বুঝবে — ইচ্ছাটা তোমার চেয়ে বড় নয়।",
+    en: "Say no once, and you'll see: the urge is not bigger than you."
   },
   {
-    bn: "অপেক্ষা করার মধ্যেও একটা শক্তি আছে।",
-    en: "There is strength in waiting."
+    bn: "তুমি আজ যা বেছে নিচ্ছ, কাল সেটাই তোমার স্বাভাবিক হয়ে উঠবে।",
+    en: "What you choose today will feel normal tomorrow."
+  },
+  {
+    bn: "নিজের ওপর ভরসা ফেরে ছোট ছোট সিদ্ধান্তে, বড় বড় প্রতিশ্রুতিতে নয়।",
+    en: "Self-trust is rebuilt by small decisions, not grand promises."
   }
 ];
 
