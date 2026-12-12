@@ -52,11 +52,11 @@
   --topbar-h: 60px;
 }
 
-/* English switches pairing: Instrument Sans for text, Fraunces for display.
+/* English switches pairing: DM Sans for text, Fraunces for display.
    Bengali stays in the stack because English screens still show the Bengali
    rank names as their second label. */
 html[lang="en"] {
-  --font: "Instrument Sans", "Anek Bangla", "Noto Sans Bengali", system-ui,
+  --font: "DM Sans", "Anek Bangla", "Noto Sans Bengali", system-ui,
     -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces", "Anek Bangla", "Noto Sans Bengali", Georgia,
     serif;
@@ -816,36 +816,40 @@ html[data-privacy="on"] .main {
   border-color: var(--danger-strong);
 }
 
-/* One quiet line under the counter; changes at local midnight. */
+/* One quiet line under the counter; changes at local midnight. The quote
+   comes first and the small label reads like its source, so the block feels
+   like a pull-quote rather than a form field. */
 .home-quote {
-  max-width: 420px;
-  margin: 26px auto 0;
+  max-width: 400px;
+  margin: 24px auto 0;
   padding: 0 10px;
   text-align: center;
 }
 
-.home-quote::before {
-  content: "";
+.home-quote__mark {
   display: block;
-  width: 24px;
-  height: 1px;
-  margin: 0 auto 12px;
-  background: var(--line);
-}
-
-.home-quote__label {
-  margin: 0 0 6px;
-  color: var(--muted);
-  font-size: 0.72rem;
+  margin-bottom: 2px;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  opacity: 0.4;
 }
 
 .home-quote__text {
   margin: 0;
   color: var(--ink);
-  font-size: 0.95rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
   font-weight: 400;
   line-height: 1.7;
   text-wrap: balance;
+}
+
+.home-quote__label {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
 }
 
 /* Reset confirmation */
@@ -1803,6 +1807,24 @@ html[data-dialog-open="true"] body {
 
 .history-empty p {
   margin: 0;
+}
+
+/* Clear-all sits at the end of the list, away from the filter row. */
+.history-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.history-actions .btn {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.history-actions .btn:hover {
+  border-color: var(--danger-line);
+  background: var(--danger-wash);
+  color: var(--danger);
 }
 
 /* Gentle note */

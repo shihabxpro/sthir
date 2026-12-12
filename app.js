@@ -322,7 +322,7 @@ import {
   var quoteTextEl = document.querySelector("[data-quote-text]");
   var clearButton = document.querySelector("[data-clear-history]");
   var clearDialog = document.getElementById("clear-dialog");
-  var clearSummaryEl = document.querySelector("[data-clear-summary]");
+  var clearActionsEl = document.querySelector("[data-history-actions]");
   var clearDialogTextEl = document.querySelector(
     "[data-clear-dialog-text]"
   );
@@ -798,17 +798,13 @@ import {
     quoteTextEl.textContent = quoteOfDay();
   }
 
-  /* Settings card state: the button is useless with an empty archive. */
-  function updateHistoryCard() {
+  /* The clear action sits at the bottom of the history page and only makes
+     sense when there is an archive to clear. */
+  function syncClearAction() {
     var count = runs.length;
 
     if (clearButton) clearButton.disabled = count === 0;
-
-    if (clearSummaryEl) {
-      clearSummaryEl.textContent = count
-        ? t("clearSummary", { n: streakCount(count) })
-        : t("clearSummaryEmpty");
-    }
+    if (clearActionsEl) clearActionsEl.hidden = count === 0;
 
     if (clearDialogTextEl) {
       clearDialogTextEl.textContent = t("clearDialogText", {
@@ -929,7 +925,7 @@ import {
         });
         runs = runs.slice(0, MAX_RUNS);
         saveRuns();
-        updateHistoryCard();
+        syncClearAction();
 
         startedAt = endedAt;
         saveStartedAt(startedAt);
@@ -1592,7 +1588,7 @@ import {
 
     clearTrigger = trigger || null;
     clearDialog.returnValue = "";
-    updateHistoryCard();
+    syncClearAction();
 
     if (typeof clearDialog.showModal === "function") {
       clearDialog.showModal();
@@ -1622,7 +1618,7 @@ import {
       if (clearDialog.returnValue === "clear") {
         runs = [];
         saveRuns();
-        updateHistoryCard();
+        syncClearAction();
         lastRenderedDay = null;
         renderAll(true);
         showToast(t("clearDoneTitle"), t("clearDoneText"));
@@ -1640,7 +1636,7 @@ import {
     });
   }
 
-  updateHistoryCard();
+  syncClearAction();
 
   /* ---------- Theme -------------------------------------------------------- */
 
@@ -1757,7 +1753,7 @@ import {
     updateOfflineCard();
     setPrivacy(privacyOn);
     hideToast();
-    updateHistoryCard();
+    syncClearAction();
     renderQuote(true);
     lastRenderedDay = null;
     renderAll(true);

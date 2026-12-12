@@ -264,10 +264,11 @@
         </div>
 
         <figure class="home-quote">
-          <figcaption class="home-quote__label">আজকের কথা</figcaption>
+          <span class="home-quote__mark" aria-hidden="true">“</span>
           <blockquote class="home-quote__text" data-quote-text>
             ধৈর্য মানে থেমে থাকা নয় — প্রতিদিন আবার বেছে নেওয়া।
           </blockquote>
+          <figcaption class="home-quote__label">আজকের কথা</figcaption>
         </figure>
       </section>
 
@@ -677,6 +678,18 @@
           </svg>
           <p data-history-empty-text>এখনো কোনো হিস্টরি নেই</p>
         </div>
+
+        <div class="history-actions" data-history-actions hidden>
+          <button
+            class="btn btn--ghost"
+            type="button"
+            data-clear-history
+            aria-haspopup="dialog"
+            disabled
+          >
+            সব হিস্টরি মুছুন
+          </button>
+        </div>
       </section>
 
       <section class="page page--settings" data-page="settings" hidden aria-labelledby="settings-title">
@@ -748,25 +761,6 @@
             </p>
           </div>
         </section>
-
-        <section class="setting-card" aria-labelledby="clear-title">
-          <div class="setting-card__body">
-            <h2 class="setting-card__title" id="clear-title">হিস্টরি মুছুন</h2>
-            <p class="setting-card__text" data-clear-summary>
-              এখনো কোনো পুরোনো স্ট্রিক জমা হয়নি।
-            </p>
-          </div>
-          <button
-            class="btn btn--ghost setting-card__action"
-            type="button"
-            data-clear-history
-            aria-haspopup="dialog"
-            disabled
-          >
-            মুছুন
-          </button>
-        </section>
-
 
         <section class="guide" aria-labelledby="guide-title">
           <h2 class="section-title" id="guide-title">কীভাবে কাজ করে</h2>
